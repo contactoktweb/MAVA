@@ -1,6 +1,6 @@
 import Image from "next/image";
 import type { Metadata } from "next";
-import { sedes, generalFaqs, whatsappLink, brand } from "@/data/site";
+import { sedes, generalFaqs, brand } from "@/data/site";
 import {
   SedesSection,
   ComparisonTable,
@@ -11,10 +11,10 @@ import {
   TeamSection,
   FaqSection,
   CtaBand,
-  RatingSummary,
   MapCard,
 } from "@/components/sections";
-import { Eyebrow, IconWhatsApp, JsonLd, SectionHeader } from "@/components/ui";
+import { JsonLd, SectionHeader } from "@/components/ui";
+import { Hero } from "@/components/Hero";
 import { graph, webPageSchema } from "@/lib/schema";
 
 export const metadata: Metadata = {
@@ -29,46 +29,9 @@ const pillars = [
 ];
 
 export default function Home() {
-  const [norte] = sedes;
   return (
     <>
-      {/* HERO */}
-      <section className="relative isolate min-h-[100svh] overflow-hidden bg-ink pt-[72px] text-paper">
-        <Image
-          src="/images/laser-fotona-tratamiento-dental-bogota.webp"
-          alt="Tratamiento con láser dental Fotona en MAVA Tecnología Dental, Bogotá"
-          fill
-          priority
-          sizes="100vw"
-          className="-z-10 object-cover object-[70%_center] opacity-60"
-        />
-        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-ink via-ink/80 to-ink/10" aria-hidden />
-        <div className="absolute inset-x-0 bottom-0 -z-10 h-40 bg-gradient-to-t from-ink to-transparent" aria-hidden />
-
-        <div className="container-x flex min-h-[calc(100svh-72px)] flex-col justify-center py-20">
-          <div className="max-w-3xl">
-            <Eyebrow tone="light">Clínica dental · Bogotá · Norte y Chapinero</Eyebrow>
-            <h1 className="mt-7 text-[2.75rem] leading-[1.02] sm:text-7xl lg:text-[5.4rem]">
-              Odontología especializada y <em className="italic text-paper/85">láser dental</em> en Bogotá.
-            </h1>
-            <p className="mt-8 max-w-xl text-lg leading-relaxed text-paper/75">
-              Diseño de sonrisa, implantes, rehabilitación oral y ortodoncia en dos sedes. En nuestra Sede Norte, tecnología láser Fotona y escáner intraoral 3D para tratamientos más precisos y cómodos.
-            </p>
-            <div className="mt-10 flex flex-wrap items-center gap-3">
-              <a href={whatsappLink(norte)} target="_blank" rel="noopener" className="btn-light">
-                <IconWhatsApp /> Agendar valoración
-              </a>
-              <a href="#sedes" className="btn-ghost-light">
-                Ver nuestras sedes
-              </a>
-            </div>
-            <div className="mt-14">
-              <RatingSummary tone="light" />
-            </div>
-          </div>
-        </div>
-        <div className="laser-line-glow absolute inset-x-0 bottom-0" aria-hidden />
-      </section>
+      <Hero />
 
       {/* PILARES */}
       <section className="border-b border-ink/8 bg-paper">
