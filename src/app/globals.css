@@ -131,6 +131,14 @@
     transform: scaleX(0);
     animation: hero-progress 24s linear infinite;
   }
+  .hero-progress-v {
+    transform: scaleY(0);
+    animation: hero-progress-v 28s linear infinite;
+  }
+  .hero-caption {
+    opacity: 0.4;
+    animation: hero-caption 28s linear infinite;
+  }
   .hero-underline {
     transform: scaleX(0);
     background: linear-gradient(90deg, var(--color-laser-deep), var(--color-laser));
@@ -154,7 +162,7 @@
     100% { opacity: 0; }
   }
   @keyframes hero-kenburns {
-    from { transform: scale(1.08); }
+    from { transform: scale(1.1); }
     to { transform: scale(1); }
   }
   @keyframes hero-progress {
@@ -162,6 +170,19 @@
     25% { transform: scaleX(1); opacity: 1; }
     30% { transform: scaleX(1); opacity: 0; }
     100% { transform: scaleX(0); opacity: 0; }
+  }
+  @keyframes hero-progress-v {
+    0% { transform: scaleY(0); opacity: 1; }
+    25% { transform: scaleY(1); opacity: 1; }
+    30% { transform: scaleY(1); opacity: 0; }
+    100% { transform: scaleY(0); opacity: 0; }
+  }
+  @keyframes hero-caption {
+    0% { opacity: 0.4; transform: none; }
+    4% { opacity: 1; transform: translateX(4px); }
+    25% { opacity: 1; transform: translateX(4px); }
+    30% { opacity: 0.4; transform: none; }
+    100% { opacity: 0.4; transform: none; }
   }
   @keyframes hero-underline {
     to { transform: scaleX(1); }
@@ -171,7 +192,15 @@
     .hero-rise, .hero-panel { opacity: 1; animation: none; }
     .hero-slide { opacity: 0; animation: none; }
     .hero-slide:first-child { opacity: 1; }
-    .hero-kenburns, .hero-progress { animation: none; }
-    .hero-underline { transform: none; animation: none; }
+    .hero-kenburns, .hero-progress, .hero-progress-v, .hero-caption { animation: none; }
+    .hero-progress-v {
+    transform: scaleY(0);
+    animation: hero-progress-v 28s linear infinite;
+  }
+  .hero-caption {
+    opacity: 0.4;
+    animation: hero-caption 28s linear infinite;
+  }
+  .hero-underline { transform: none; animation: none; }
   }
 }
