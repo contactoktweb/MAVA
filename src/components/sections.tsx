@@ -45,6 +45,7 @@ export function PageHero({
   intro,
   image,
   imageAlt,
+  imagePos = "object-[50%_30%]",
   children,
   crumbs,
 }: {
@@ -53,6 +54,8 @@ export function PageHero({
   intro?: ReactNode;
   image?: string;
   imageAlt?: string;
+  /** Encuadre de la foto de fondo (clase object-position de Tailwind). */
+  imagePos?: string;
   children?: ReactNode;
   crumbs?: { name: string; path: string }[];
 }) {
@@ -60,7 +63,7 @@ export function PageHero({
     <section className="relative overflow-hidden bg-ink pt-[72px] text-paper">
       {image && (
         <>
-          <Image src={image} alt={imageAlt ?? ""} fill priority sizes="100vw" className="object-cover opacity-45" />
+          <Image src={image} alt={imageAlt ?? ""} fill priority sizes="100vw" className={`object-cover opacity-45 ${imagePos}`} />
           <div className="absolute inset-0 bg-gradient-to-r from-ink via-ink/85 to-ink/30" aria-hidden />
         </>
       )}

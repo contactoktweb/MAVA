@@ -24,6 +24,7 @@ export default function EspecialistasPage() {
         intro="Somos un equipo de odontología especializada en Bogotá, con más de 15 años de trayectoria clínica, actualización constante y una convicción: la tecnología solo vale la pena si se acompaña de un trato humano."
         image="/images/equipo-mava-tecnologia-dental.webp"
         imageAlt="Equipo de MAVA Tecnología Dental"
+        imagePos="object-[50%_25%]"
         crumbs={[{ name: "Inicio", path: "/" }, { name: "Quiénes somos", path: "/especialistas" }]}
       />
 
