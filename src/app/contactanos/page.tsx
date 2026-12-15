@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
-import { sedes, whatsappLink } from "@/data/site";
+import { sedes, services, whatsappLink } from "@/data/site";
+import { ContactForm } from "@/components/ContactForm";
 import { PageHero, MapCard, CtaBand } from "@/components/sections";
-import { JsonLd, IconWhatsApp, IconMail, IconClock, IconPin, LaserBadge } from "@/components/ui";
+import { JsonLd, IconWhatsApp, IconMail, IconClock, IconPin, LaserBadge, SectionHeader } from "@/components/ui";
 import { graph, webPageSchema } from "@/lib/schema";
 
 const description =
@@ -20,9 +21,36 @@ export default function ContactPage() {
       <PageHero
         eyebrow="Contáctanos"
         title={<>Agenda tu <em className="italic">valoración</em>.</>}
-        intro="Escríbenos por WhatsApp a la sede que prefieras. Te respondemos lo antes posible para coordinar fecha y hora."
+        intro="Déjanos tus datos o escríbenos por WhatsApp a la sede que prefieras. Te respondemos lo antes posible para coordinar fecha y hora."
         crumbs={[{ name: "Inicio", path: "/" }, { name: "Contacto", path: "/contactanos" }]}
       />
+      <section id="formulario" className="bg-paper pt-24">
+        <div className="container-x grid gap-12 lg:grid-cols-[0.8fr_1.2fr]">
+          <div>
+            <SectionHeader
+              eyebrow="Formulario de contacto"
+              title="Solicita tu valoración."
+              intro="Completa el formulario y elige la sede. Si buscas blanqueamiento láser, retiro de carillas o caries con láser, elige Sede Norte."
+            />
+            <ul className="mt-10 space-y-4 text-sm text-graphite">
+              <li className="flex gap-3"><span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-ink" />Respuesta en horario de atención, de lunes a sábado.</li>
+              <li className="flex gap-3"><span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-ink" />Tus datos se tratan según la Ley 1581 de 2012.</li>
+              <li className="flex gap-3"><span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-ink" />¿Prefieres hablar ya? Usa el botón de WhatsApp de cada sede.</li>
+            </ul>
+          </div>
+          <ContactForm
+            emailEnabled={Boolean(process.env.RESEND_API_KEY && process.env.CONTACT_FROM_EMAIL)}
+            sedes={sedes.map((s) => ({
+              id: s.id,
+              name: s.shortName,
+              detail: `${s.address.neighborhood} · ${s.phone.display}`,
+              whatsapp: s.phone.whatsapp,
+              laser: s.hasLaser,
+            }))}
+            services={services.map((s) => ({ slug: s.slug, name: s.name, laser: s.category === "laser" }))}
+          />
+        </div>
+      </section>
       <section className="bg-paper py-24">
         <div className="container-x grid gap-6 lg:grid-cols-2">
           {sedes.map((s) => (

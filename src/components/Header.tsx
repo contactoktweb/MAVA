@@ -32,17 +32,23 @@ export function Header({ whatsappHref }: { whatsappHref: string }) {
   }, [open]);
 
   const isActive = (href: string) => pathname === href || pathname.startsWith(href + "/");
+  // En el inicio el hero es claro: el encabezado arranca en tinta y pasa a oscuro al hacer scroll.
+  const light = pathname === "/" && !scrolled && !open;
 
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-50 text-paper transition-all duration-500 ${
-        scrolled || open ? "bg-ink/92 shadow-[0_1px_0_rgb(255_255_255/0.06)] backdrop-blur-xl" : "bg-gradient-to-b from-ink/70 to-transparent"
+      className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ${
+        light
+          ? "bg-paper/80 text-ink backdrop-blur-xl"
+          : scrolled || open
+            ? "bg-ink/92 text-paper shadow-[0_1px_0_rgb(255_255_255/0.06)] backdrop-blur-xl"
+            : "bg-gradient-to-b from-ink/70 to-transparent text-paper"
       }`}
     >
       <div className="container-x flex h-[72px] items-center justify-between gap-6">
         <Link href="/" className="flex items-center gap-3" aria-label="MAVA Tecnología Dental, inicio" onClick={() => setOpen(false)}>
           <LogoIcon className="h-9 w-auto" />
-          <span className="hidden h-8 w-px bg-paper/20 sm:block" aria-hidden />
+          <span className={`hidden h-8 w-px sm:block ${light ? "bg-ink/20" : "bg-paper/20"}`} aria-hidden />
           <LogoWordmark className="hidden h-8 w-auto sm:block" />
         </Link>
 
@@ -52,7 +58,11 @@ export function Header({ whatsappHref }: { whatsappHref: string }) {
               <li key={n.href}>
                 <Link
                   href={n.href}
-                  className={`relative py-2 transition-colors hover:text-paper ${isActive(n.href) ? "text-paper" : "text-paper/65"}`}
+                  className={`relative py-2 transition-colors ${
+                    light
+                      ? isActive(n.href) ? "text-ink" : "text-ink/60 hover:text-ink"
+                      : isActive(n.href) ? "text-paper" : "text-paper/65 hover:text-paper"
+                  }`}
                   aria-current={isActive(n.href) ? "page" : undefined}
                 >
                   {n.label}
@@ -68,7 +78,7 @@ export function Header({ whatsappHref }: { whatsappHref: string }) {
             href={whatsappHref}
             target="_blank"
             rel="noopener"
-            className="btn-light hidden !px-5 !py-2.5 sm:inline-flex"
+            className={`${light ? "btn-dark" : "btn-light"} hidden !px-5 !py-2.5 sm:inline-flex`}
           >
             <IconWhatsApp width={16} height={16} />
             Agendar valoración
@@ -81,9 +91,9 @@ export function Header({ whatsappHref }: { whatsappHref: string }) {
             aria-controls="mobile-nav"
             onClick={() => setOpen((v) => !v)}
           >
-            <span className={`absolute left-2 right-2 h-px bg-paper transition-all duration-300 ${open ? "top-1/2 rotate-45" : "top-[14px]"}`} />
-            <span className={`absolute left-2 right-2 top-1/2 h-px bg-paper transition-opacity ${open ? "opacity-0" : ""}`} />
-            <span className={`absolute left-2 right-2 h-px bg-paper transition-all duration-300 ${open ? "top-1/2 -rotate-45" : "bottom-[14px]"}`} />
+            <span className={`absolute left-2 right-2 h-px transition-all duration-300 ${light ? "bg-ink" : "bg-paper"} ${open ? "top-1/2 rotate-45" : "top-[14px]"}`} />
+            <span className={`absolute left-2 right-2 top-1/2 h-px transition-opacity ${light ? "bg-ink" : "bg-paper"} ${open ? "opacity-0" : ""}`} />
+            <span className={`absolute left-2 right-2 h-px transition-all duration-300 ${light ? "bg-ink" : "bg-paper"} ${open ? "top-1/2 -rotate-45" : "bottom-[14px]"}`} />
           </button>
         </div>
       </div>
