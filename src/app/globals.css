@@ -1,26 +1,109 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@theme {
+  --color-ink: #0a0a0b;
+  --color-ink-2: #141416;
+  --color-ink-3: #1d1d20;
+  --color-paper: #fbfaf8;
+  --color-bone: #f2f0eb;
+  --color-sand: #e6e2da;
+  --color-stone: #8b8780;
+  --color-graphite: #4a4844;
+  --color-laser: #7df0b8;
+  --color-laser-deep: #1f8a5b;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  --font-sans: var(--font-clear), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-philosopher), ui-serif, Georgia, serif;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  --tracking-eyebrow: 0.28em;
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --animate-beam: beam 3.2s var(--ease-out-soft) infinite;
+  --animate-marquee: marquee 60s linear infinite;
+
+  @keyframes beam {
+    0% { transform: translateX(-100%); opacity: 0; }
+    20% { opacity: 1; }
+    100% { transform: translateX(100%); opacity: 0; }
+  }
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+    scroll-padding-top: 6rem;
+  }
+  body {
+    @apply bg-paper text-ink font-sans antialiased;
+    font-feature-settings: "kern", "liga";
+  }
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+  p { text-wrap: pretty; }
+  ::selection { background: var(--color-ink); color: var(--color-paper); }
+  :focus-visible {
+    outline: 2px solid var(--color-laser-deep);
+    outline-offset: 3px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@utility container-x {
+  @apply mx-auto w-full max-w-[1240px] px-5 sm:px-8;
+}
+@utility eyebrow {
+  @apply text-[0.7rem] font-medium uppercase tracking-[var(--tracking-eyebrow)];
+}
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3.5 text-sm font-medium tracking-wide transition-all duration-300;
+}
+@utility btn-light {
+  @apply btn bg-paper text-ink hover:bg-white;
+}
+@utility btn-dark {
+  @apply btn bg-ink text-paper hover:bg-ink-3;
+}
+@utility btn-ghost-light {
+  @apply btn border border-white/25 text-paper hover:border-white/60;
+}
+@utility btn-ghost-dark {
+  @apply btn border border-ink/20 text-ink hover:border-ink/60;
+}
+
+@layer components {
+  /* Línea "láser": inspirada en la barra horizontal del monograma MAVA */
+  .laser-line-glow {
+    position: relative;
+    height: 1px;
+    overflow: hidden;
+    background: linear-gradient(90deg, transparent, rgb(125 240 184 / 0.25), transparent);
+  }
+  .laser-line-glow::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, var(--color-laser), transparent);
+    box-shadow: 0 0 12px var(--color-laser);
+    animation: var(--animate-beam);
+  }
+  .prose-mava p { margin-bottom: 1rem; line-height: 1.7; color: var(--color-graphite); }
+  .prose-mava h2 { margin: 2.5rem 0 1rem; font-size: 1.5rem; }
+  .prose-mava ul { margin-bottom: 1rem; list-style: disc; padding-left: 1.25rem; color: var(--color-graphite); }
+  .prose-mava li { margin-bottom: 0.4rem; }
+  .prose-mava strong { color: var(--color-ink); font-weight: 500; }
 }
