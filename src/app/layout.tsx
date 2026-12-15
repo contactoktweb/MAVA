@@ -81,7 +81,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <a href="#contenido" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-full focus:bg-paper focus:px-4 focus:py-2 focus:text-ink">
           Saltar al contenido
         </a>
-        <Header whatsappHref={whatsappLink(norte)} />
+        <Header
+          whatsappHref={whatsappLink(norte)}
+          sedes={[
+            { id: norte.id, name: norte.shortName, detail: norte.address.neighborhood, href: whatsappLink(norte), laser: true },
+            { id: chapinero.id, name: chapinero.shortName, detail: chapinero.address.neighborhood, href: whatsappLink(chapinero) },
+          ]}
+        />
         <main id="contenido" className="flex-1">
           {children}
         </main>
