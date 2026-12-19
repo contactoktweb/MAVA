@@ -127,7 +127,7 @@ export default async function ServicePage({ params }: PageProps<"/servicios/[slu
 
       {s.caseSlug && <CasesSection slugs={[s.caseSlug]} title={`Caso real: ${s.name.toLowerCase()}.`} />}
       <FaqSection faqs={s.faqs} title={`Preguntas sobre ${s.name.toLowerCase()}.`} tone="bone" />
-      <ReviewsSection sede={isLaser ? "norte" : undefined} limit={3} />
+      <ReviewsSection sede={isLaser ? "norte" : undefined} />
 
       {related.length > 0 && (
         <section className="bg-paper py-24">

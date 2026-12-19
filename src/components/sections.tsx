@@ -507,14 +507,14 @@ export function RatingSummary({ tone = "dark" }: { tone?: "dark" | "light" }) {
 const fmtDate = (d: string) =>
   new Intl.DateTimeFormat("es-CO", { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(d + "T12:00:00Z"));
 
-export function ReviewCard({ r }: { r: Review }) {
+export function ReviewCard({ r, clamp = false }: { r: Review; clamp?: boolean }) {
   return (
     <figure className="flex h-full flex-col rounded-3xl bg-paper p-7 ring-1 ring-ink/8">
       <div className="flex items-center justify-between">
         <Stars value={r.rating} />
         <IconGoogle width={16} height={16} />
       </div>
-      <blockquote className="mt-5 flex-1 whitespace-pre-line text-[0.95rem] leading-relaxed text-ink/85">“{r.text}”</blockquote>
+      <blockquote className={`mt-5 flex-1 whitespace-pre-line text-[0.95rem] leading-relaxed text-ink/85 ${clamp ? "line-clamp-6" : ""}`}>“{r.text}”</blockquote>
       <figcaption className="mt-6 flex items-center gap-3 border-t border-ink/8 pt-5">
         <span className="flex h-9 w-9 items-center justify-center rounded-full bg-ink font-display text-sm text-paper" aria-hidden>
           {r.author[0]}
@@ -535,10 +535,41 @@ const featured = (sede?: "norte" | "chapinero", n = 9) =>
     .filter((r) => (!sede || r.sede === sede) && r.text.length > 70)
     .slice(0, n);
 
-export function ReviewsSection({ sede, limit = 9, showAllLink = true }: { sede?: "norte" | "chapinero"; limit?: number; showAllLink?: boolean }) {
-  const list = featured(sede, limit);
+/**
+ * Fila de reseñas en movimiento continuo. Cada fila repite su contenido dos veces
+ * (la segunda copia, oculta para lectores de pantalla) y se desplaza -50 % en bucle.
+ */
+function ReviewMarquee({ items, reverse = false, className = "" }: { items: Review[]; reverse?: boolean; className?: string }) {
+  // Asegura suficientes tarjetas para cubrir pantallas anchas aunque haya pocas reseñas.
+  const reps = Math.max(1, Math.ceil(8 / Math.max(items.length, 1)));
+  const base = Array.from({ length: reps }, () => items).flat();
+  const seconds = Math.max(30, base.length * 7);
   return (
-    <section id="resenas" className="bg-bone py-24 sm:py-32">
+    <div className={`review-marquee overflow-hidden ${className}`}>
+      <div
+        className="review-track flex w-max items-stretch"
+        style={{ animationDuration: `${seconds}s`, animationDirection: reverse ? "reverse" : "normal" }}
+      >
+        {[0, 1].map((copy) => (
+          <ul key={copy} className="flex items-stretch" aria-hidden={copy === 1 || undefined}>
+            {base.map((r, i) => (
+              <li key={`${r.id}-${i}`} className="w-[300px] shrink-0 pr-5 sm:w-[360px] sm:pr-6">
+                <ReviewCard r={r} clamp />
+              </li>
+            ))}
+          </ul>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export function ReviewsSection({ sede, limit = 16, showAllLink = true }: { sede?: "norte" | "chapinero"; limit?: number; showAllLink?: boolean }) {
+  const list = featured(sede, limit);
+  const rowA = list.filter((_, i) => i % 2 === 0);
+  const rowB = list.filter((_, i) => i % 2 === 1);
+  return (
+    <section id="resenas" className="group/reviews bg-bone py-24 sm:py-32">
       <div className="container-x">
         <div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
           <SectionHeader
@@ -547,13 +578,28 @@ export function ReviewsSection({ sede, limit = 9, showAllLink = true }: { sede?:
           />
           <RatingSummary />
         </div>
-        <div className="mt-14 columns-1 gap-6 sm:columns-2 lg:columns-3 [&>*]:mb-6 [&>*]:break-inside-avoid">
-          {list.map((r) => (
-            <ReviewCard key={r.id} r={r} />
-          ))}
-        </div>
+      </div>
+
+      {/* Carrusel en movimiento: una fila en móvil, dos filas opuestas desde lg */}
+      <div
+        className="review-fade mt-14 space-y-5 sm:space-y-6"
+        aria-label="Reseñas de pacientes en Google"
+        role="region"
+      >
+        <ReviewMarquee items={list} className="lg:hidden" />
+        {rowB.length > 0 ? (
+          <>
+            <ReviewMarquee items={rowA} className="hidden lg:block" />
+            <ReviewMarquee items={rowB} reverse className="hidden lg:block" />
+          </>
+        ) : (
+          <ReviewMarquee items={list} className="hidden lg:block" />
+        )}
+      </div>
+
+      <div className="container-x">
         {showAllLink && (
-          <div className="mt-6 flex flex-wrap gap-6">
+          <div className="mt-10 flex flex-wrap items-center gap-6">
             <TextLink href="/resenas">Leer todas las reseñas</TextLink>
             {(sede ? sedes.filter((s) => s.id === sede) : sedes).map((s) => (
               <a key={s.id} href={googleReviewsLink(s)} target="_blank" rel="noopener" className="text-sm text-graphite underline-offset-4 hover:underline">

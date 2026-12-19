@@ -204,3 +204,31 @@
   .hero-underline { transform: none; animation: none; }
   }
 }
+
+/* ------------------------------------------------------------------ */
+/* Carrusel de reseñas                                                 */
+/* ------------------------------------------------------------------ */
+@layer components {
+  .review-fade {
+    mask-image: linear-gradient(90deg, transparent, black 6%, black 94%, transparent);
+  }
+  .review-track {
+    animation: review-marquee 90s linear infinite;
+  }
+  @keyframes review-marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+  /* Pausa al pasar el cursor, al tocar o al navegar con teclado */
+  .review-marquee:hover .review-track,
+  .review-marquee:active .review-track,
+  .review-marquee:focus-within .review-track {
+    animation-play-state: paused;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .review-track { animation: none !important; }
+    .review-marquee { overflow-x: auto; scroll-snap-type: x mandatory; }
+    .review-marquee li { scroll-snap-align: start; }
+    .review-marquee ul[aria-hidden] { display: none; }
+  }
+}

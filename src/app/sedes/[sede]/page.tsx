@@ -165,7 +165,7 @@ export default async function SedePage({ params }: PageProps<"/sedes/[sede]">) {
         <CasesSection slugs={["diseno-de-sonrisa", "ortodoncia"]} />
       )}
 
-      <ReviewsSection sede={s.id} limit={6} />
+      <ReviewsSection sede={s.id} />
       <FaqSection faqs={faqs} title={`Preguntas sobre ${s.shortName}.`} />
       <section className="bg-paper pb-20">
         <div className="container-x">

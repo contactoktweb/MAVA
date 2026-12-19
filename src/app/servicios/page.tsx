@@ -44,7 +44,7 @@ export default function ServiciosPage() {
         </div>
       </section>
       <ComparisonTable />
-      <ReviewsSection limit={6} />
+      <ReviewsSection />
       <CtaBand />
       <JsonLd
         data={graph(

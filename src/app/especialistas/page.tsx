@@ -72,7 +72,7 @@ export default function EspecialistasPage() {
         </div>
       </section>
 
-      <ReviewsSection limit={6} />
+      <ReviewsSection />
       <CtaBand />
       <JsonLd
         data={graph(

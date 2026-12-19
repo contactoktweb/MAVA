@@ -33,7 +33,7 @@ export default function CasosPage() {
           ))}
         </div>
       </section>
-      <ReviewsSection limit={6} />
+      <ReviewsSection />
       <CtaBand />
       <JsonLd data={graph(webPageSchema({ path: "/casos-de-exito", name: "Casos de éxito MAVA", description }))} />
     </>

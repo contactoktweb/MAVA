@@ -89,7 +89,7 @@ export default function LaserPage() {
       </section>
 
       <CasesSection slugs={["blanqueamiento"]} title="Blanqueamiento láser: antes y después." />
-      <ReviewsSection sede="norte" limit={6} />
+      <ReviewsSection sede="norte" />
       <FaqSection faqs={faqs} title="Preguntas sobre odontología láser." tone="bone" />
       <section className="bg-paper py-20"><div className="container-x max-w-3xl"><MapCard sede={norte} /></div></section>
       <CtaBand sede={norte} title="Vive la odontología láser en Sede Norte." />
