@@ -65,9 +65,9 @@ export function Header({ whatsappHref, sedes }: { whatsappHref: string; sedes: H
       >
         <div className="container-x flex h-[72px] items-center justify-between gap-6">
           <Link href="/" className="flex items-center gap-3" aria-label="MAVA Tecnología Dental, inicio">
-            <LogoIcon className="h-9 w-auto" />
-            <span className="hidden h-8 w-px bg-paper/20 sm:block" aria-hidden />
-            <LogoWordmark className="hidden h-8 w-auto sm:block" />
+            <LogoIcon className="h-8 w-auto sm:h-9" />
+            <span className="h-7 w-px bg-paper/20 sm:h-8" aria-hidden />
+            <LogoWordmark className="h-7 w-auto sm:h-8" />
           </Link>
 
           <nav aria-label="Principal" className="hidden lg:block">

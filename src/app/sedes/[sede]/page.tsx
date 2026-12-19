@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { SITE_URL, sedes, servicesForSede, whatsappLink, generalFaqs, type Faq } from "@/data/site";
+import { SITE_URL, sedes, servicesForSede, whatsappLink, generalFaqs, formatHour, type Faq } from "@/data/site";
 import {
   PageHero,
   ServiceCard,
@@ -57,7 +57,12 @@ export default async function SedePage({ params }: PageProps<"/sedes/[sede]">) {
     },
     {
       q: `¿Qué horario tiene ${s.shortName}?`,
-      a: s.hours.map((h) => `${h.label}: ${h.opens} a ${h.closes}`).join(". ") + ".",
+      a: s.hours.map((h) => `${h.label}: ${formatHour(h.opens)} a ${formatHour(h.closes)}`).join(". ") + ".",
+      rows: s.hours.map((h) => ({ label: h.label, text: `${formatHour(h.opens)} – ${formatHour(h.closes)}` })),
+    },
+    {
+      q: `¿Atienden pacientes con miedo al odontólogo en ${s.shortName}?`,
+      a: "Sí. En MAVA nos enfocamos en el manejo de pacientes con miedo al odontólogo, con anestesia digital, tecnología de última generación y un trato humanizado que hace la diferencia.",
     },
     {
       q: `¿Qué servicios ofrece ${s.shortName}?`,

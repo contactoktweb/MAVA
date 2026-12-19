@@ -52,12 +52,12 @@ export const sedes: Sede[] = [
     googleName: "MAVA Tecnología Dental - Sede Norte",
     headline: "Odontología especializada y láser dental en el norte de Bogotá",
     summary:
-      "Nuestra sede insignia en Navarra, Usaquén. Odontología general y especializada con tecnología láser Fotona y escáner intraoral 3D: blanqueamiento láser, retiro de carillas y de caries con láser, cirugías con láser y escaneo dental digital.",
+      "Nuestra sede en San Patricio, Usaquén. Odontología general y especializada con tecnología láser Fotona y escáner intraoral 3D: blanqueamiento láser, retiro de carillas y de caries con láser, cirugías con láser y escaneo dental digital. Anestesia digital y atención especial a pacientes nerviosos.",
     address: {
       street: "Cra. 45 #114-44, piso 3",
       display: "Cra. 45 # 114 – 44, 3er piso",
-      detail: "Barrio Navarra, Usaquén",
-      neighborhood: "Navarra, Usaquén",
+      detail: "Barrio San Patricio, Usaquén",
+      neighborhood: "San Patricio, Usaquén",
       locality: "Bogotá",
       postalCode: "110121",
     },
@@ -66,7 +66,7 @@ export const sedes: Sede[] = [
     email: "mavaips116@gmail.com",
     hours: [
       { label: "Lunes a viernes", days: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], opens: "08:00", closes: "17:00" },
-      { label: "Sábados", days: ["Saturday"], opens: "08:00", closes: "17:00" },
+      { label: "Sábados", days: ["Saturday"], opens: "08:00", closes: "15:00" },
     ],
     placeId: "ChIJ7VIs2zqbP44R13tjPHy3Q7Y",
     cid: "13133542682559478743",
@@ -83,12 +83,12 @@ export const sedes: Sede[] = [
     googleName: "MAVA Tecnología Dental - Sede Chapinero",
     headline: "Odontología general y especializada en Chapinero",
     summary:
-      "Sede en Marly, Chapinero (Unidad Médica, consultorio 202). Odontología general y especializada: valoración, diseño de sonrisa, implantes dentales, rehabilitación oral y ortodoncia, con el mismo equipo y protocolos MAVA.",
+      "Nuestra sede en Chapinero (Unidad Médica, consultorio 202). Odontología general y especializada: valoración, diseño de sonrisa, implantes dentales, rehabilitación oral y ortodoncia. Anestesia digital y atención especial a pacientes nerviosos.",
     address: {
       street: "Cra. 9 #48-51, consultorio 202",
       display: "Cra. 9 # 48 – 51, consultorio 202",
-      detail: "Unidad Médica · Marly, Chapinero",
-      neighborhood: "Marly, Chapinero",
+      detail: "Unidad Médica · Chapinero",
+      neighborhood: "Chapinero",
       locality: "Bogotá",
       postalCode: "110611",
     },
@@ -103,7 +103,7 @@ export const sedes: Sede[] = [
     cid: "14456902814466911077",
     rating: { value: 5.0, count: 10 },
     hasLaser: false,
-    image: "/images/equipo-mava-sonrisas.webp",
+    image: "/images/equipo-mava-tecnologia-dental.webp",
     imageAlt: "Equipo de MAVA Tecnología Dental",
   },
 ];
@@ -129,7 +129,11 @@ export const googleCidLink = (sede: Sede) => `https://maps.google.com/?cid=${sed
 /* Servicios                                                           */
 /* ------------------------------------------------------------------ */
 
-export type Faq = { q: string; a: string };
+/**
+ * Pregunta frecuente. `a` es el texto plano (se usa en los datos estructurados).
+ * `rows` (opcional) lo muestra en filas con etiqueta subrayada; `intro` y `outro` lo envuelven.
+ */
+export type Faq = { q: string; a: string; intro?: string; rows?: { label: string; text: string }[]; outro?: string };
 
 export type Service = {
   slug: string;
@@ -225,7 +229,7 @@ export const services: Service[] = [
     intro:
       "Recupera la función y la estética de los dientes perdidos con implantes de titanio, planificados para que la encía tome una forma natural y el resultado sea predecible.",
     answer:
-      "Un implante dental es un tornillo de titanio que se integra al hueso y sostiene una corona, un puente o una prótesis fija. En MAVA trabajamos con sistemas de implantes Straumann y Neodent, y realizamos el tratamiento en Sede Norte y Sede Chapinero.",
+      "Un implante dental es un tornillo de titanio que se integra al hueso y sostiene una corona, un puente o una prótesis fija. En MAVA trabajamos con sistemas de implantes Straumann y Neodent y, si el paciente lo requiere, con implantes de zirconio. Realizamos el tratamiento en Sede Norte y Sede Chapinero.",
     benefits: [
       { title: "Titanio de alta compatibilidad", text: "Alta retención en el hueso y biocompatibilidad comprobada." },
       { title: "Estética de la encía", text: "Planificamos para que la encía tome una forma natural alrededor del diente." },
@@ -241,7 +245,7 @@ export const services: Service[] = [
     imageAlt: "Procedimiento de implantes dentales en MAVA Bogotá",
     caseSlug: "implantes",
     faqs: [
-      { q: "¿Qué marcas de implantes usan?", a: "Trabajamos con sistemas Straumann y Neodent (grupo Straumann), fabricados en titanio." },
+      { q: "¿Qué marcas de implantes usan?", a: "Trabajamos con sistemas Straumann y Neodent (grupo Straumann), fabricados en titanio. También manejamos implantes en zirconio si el paciente lo requiere." },
       { q: "¿Duele ponerse un implante?", a: "El procedimiento se realiza con anestesia local, por lo que durante la cirugía no deberías sentir dolor. Las molestias posteriores suelen ser moderadas y se controlan con indicaciones y medicación." },
       { q: "¿Cualquier persona puede ponerse implantes?", a: "La mayoría de adultos sanos son candidatos, pero depende de la cantidad de hueso y de tu salud general. Lo confirmamos en la valoración." },
     ],
@@ -327,7 +331,7 @@ export const services: Service[] = [
     caseSlug: "blanqueamiento",
     faqs: [
       { q: "¿Dónde puedo hacerme un blanqueamiento láser con MAVA?", a: "Únicamente en la Sede Norte: Cra. 45 #114-44, 3er piso, Usaquén, Bogotá." },
-      { q: "¿El blanqueamiento láser daña el esmalte?", a: "Realizado por profesionales y con los protocolos adecuados, el blanqueamiento es un procedimiento seguro para el esmalte. Antes evaluamos tus dientes para confirmar que eres candidato." },
+      { q: "¿El blanqueamiento láser daña el esmalte?", a: "No. El láser actúa directamente sobre el gel blanqueador, potenciando su efecto sin actuar directamente sobre el esmalte, lo que ayuda a preservar su integridad." },
       { q: "¿Cuánto dura el resultado?", a: "Depende de tus hábitos (café, té, vino, cigarrillo). Con buenos cuidados, el resultado se mantiene por largo tiempo y puede reforzarse." },
     ],
   },
@@ -403,7 +407,7 @@ export const services: Service[] = [
     imageAlt: "Odontólogo de MAVA realizando procedimiento con láser",
     faqs: [
       { q: "¿Qué cirugías se pueden hacer con láser?", a: "Principalmente procedimientos en tejidos blandos, como contorneado o nivelación de encías, frenectomías y apoyo en cirugías de implantes. El especialista define la indicación." },
-      { q: "¿La recuperación es más rápida con láser?", a: "En muchos casos sí: suele haber menos sangrado e inflamación que con técnicas convencionales." },
+      { q: "¿La recuperación es más rápida con láser?", a: "Sí. El láser favorece la cicatrización de los tejidos, reduce el sangrado y la inflamación, permitiendo, en muchos casos, una recuperación más rápida y con menos molestias que las técnicas convencionales." },
     ],
   },
   {
@@ -443,9 +447,9 @@ export const servicesForSede = (id: SedeId) => services.filter((s) => s.sedes.in
 /* ------------------------------------------------------------------ */
 
 export const doctors = [
-  { name: "Dr. Luis Carlos Sierra", role: "Odontólogo · Equipo MAVA", image: "/images/dr-luis-carlos-sierra.webp" },
-  { name: "Dra. Natalia Sánchez", role: "Odontóloga · Equipo MAVA", image: "/images/dra-natalia-sanchez.webp" },
-  { name: "Dra. Andrea Cárdenas", role: "Odontóloga · Equipo MAVA", image: "/images/dra-andrea-cardenas.webp" },
+  { name: "Dr. Luis Carlos Sierra", role: "Rehabilitador e implantólogo", image: "/images/dr-luis-carlos-sierra.webp" },
+  { name: "Dra. Natalia Sánchez", role: "Odontóloga estética", image: "/images/dra-natalia-sanchez.webp" },
+  { name: "Dra. Andrea Cárdenas", role: "Gerente y ortodoncista", image: "/images/dra-andrea-cardenas.webp" },
 ];
 
 /* ------------------------------------------------------------------ */
@@ -465,30 +469,63 @@ export const cases = [
 /* Preguntas frecuentes generales (AEO)                                 */
 /* ------------------------------------------------------------------ */
 
+/** "08:00" → "8:00 a. m."; "17:00" → "5:00 p. m." */
+export const formatHour = (hhmm: string) => {
+  const [h, m] = hhmm.split(":").map(Number);
+  const h12 = h % 12 === 0 ? 12 : h % 12;
+  return `${h12}:${String(m).padStart(2, "0")} ${h < 12 ? "a. m." : "p. m."}`;
+};
+const hoursText = (s: Sede) => s.hours.map((h) => `${h.label}: ${formatHour(h.opens)} – ${formatHour(h.closes)}`).join("\n");
+const addressText = (s: Sede) => `${s.address.display}\n${s.address.detail}, Bogotá`;
+
 export const generalFaqs: Faq[] = [
   {
     q: "¿Qué diferencia hay entre la Sede Norte y la Sede Chapinero de MAVA?",
-    a: "Ambas sedes ofrecen odontología general y especializada (diseño de sonrisa, implantes, rehabilitación oral y ortodoncia). La Sede Norte, en Usaquén, además cuenta con tecnología láser Fotona y escáner intraoral 3D, por lo que allí se realizan el blanqueamiento láser, el retiro de carillas con láser, el retiro de caries con láser, las cirugías con láser y el escaneo dental digital.",
+    a: "Ambas sedes ofrecen odontología general y especializada (diseño de sonrisa, implantes, rehabilitación oral y ortodoncia), anestesia digital y atención especial a pacientes nerviosos. La Sede Norte, en Usaquén, además cuenta con tecnología láser Fotona y escáner intraoral 3D, por lo que allí se realizan el blanqueamiento láser, el retiro de carillas con láser, el retiro de caries con láser, las cirugías con láser y el escaneo dental digital.",
+    rows: [
+      { label: "Ambas sedes", text: "Odontología general y especializada: diseño de sonrisa, implantes, rehabilitación oral y ortodoncia. Anestesia digital y atención especial a pacientes nerviosos." },
+      { label: "Solo Sede Norte", text: "Láser Fotona y escáner intraoral 3D: blanqueamiento láser, retiro de carillas y de caries con láser, cirugías con láser y escaneo dental digital." },
+    ],
   },
   {
     q: "¿Dónde queda MAVA Tecnología Dental en Bogotá?",
-    a: "Sede Norte: Cra. 45 #114-44, 3er piso, barrio Navarra (Usaquén). Sede Chapinero: Cra. 9 #48-51, consultorio 202, Unidad Médica, Marly (Chapinero).",
+    a: sedes.map((s) => `${s.shortName}: ${s.address.display}, ${s.address.detail}, Bogotá.`).join(" "),
+    rows: sedes.map((s) => ({ label: s.shortName, text: addressText(s) })),
   },
   {
     q: "¿Cuál es el horario de atención?",
-    a: "Sede Norte: lunes a viernes de 8:00 a. m. a 5:00 p. m. y sábados de 8:00 a. m. a 5:00 p. m. Sede Chapinero: lunes a viernes de 8:00 a. m. a 6:00 p. m. y sábados de 8:00 a. m. a 3:00 p. m.",
+    a: sedes
+      .map((s) => `${s.shortName}: ${s.hours.map((h) => `${h.label.toLowerCase()} de ${formatHour(h.opens)} a ${formatHour(h.closes)}`).join(" y ")}.`)
+      .join(" "),
+    rows: sedes.map((s) => ({ label: s.shortName, text: hoursText(s) })),
   },
   {
     q: "¿Cómo agendo una valoración?",
-    a: "Escríbenos por WhatsApp: Sede Norte al 316 289 8006 o Sede Chapinero al 322 703 3723. Te confirmamos fecha, hora y sede.",
+    a: "Escríbenos por WhatsApp: Sede Norte al 316 289 8006 o Sede Chapinero al 322 703 3723. También puedes dejar tus datos en el formulario de contacto. Te confirmamos fecha, hora y sede.",
+    rows: sedes.map((s) => ({ label: s.shortName, text: `WhatsApp ${s.phone.display}` })),
+    outro: "También puedes dejar tus datos en el formulario de contacto. Te confirmamos fecha, hora y sede.",
   },
   {
-    q: "¿Qué tecnología láser utiliza MAVA?",
-    a: "Utilizamos tecnología láser dental Fotona, disponible en la Sede Norte, para tratamientos mínimamente invasivos como blanqueamiento, retiro de caries, retiro de carillas y cirugías de tejidos blandos.",
+    q: "¿Qué tecnología manejan en MAVA?",
+    a: "Contamos con láser dental Fotona, escáner intraoral y modelos digitales 3D (Sede Norte). En ambas sedes manejamos anestesia digital, ortodoncia invisible, planificación digital de tratamientos y opciones de sedación. Integramos tecnología y experiencia profesional para ofrecer tratamientos más precisos, seguros y confortables.",
+    rows: [
+      { label: "Sede Norte", text: "Láser dental Fotona, escáner intraoral y modelos digitales 3D." },
+      { label: "Ambas sedes", text: "Anestesia digital, ortodoncia invisible, planificación digital de tratamientos y opciones de sedación." },
+    ],
+    outro: "Integramos tecnología y experiencia profesional para ofrecer tratamientos más precisos, seguros y confortables.",
+  },
+  {
+    q: "¿Qué tipos de láser manejan en MAVA?",
+    a: "Contamos con dos tecnologías láser en nuestra Sede Norte. Láser de erbio Fotona (Er:YAG): para eliminación de caries, retiro de carillas, blanqueamiento dental y procedimientos en tejidos blandos. Láser Therapy (fotobiomodulación): para favorecer la cicatrización, disminuir la inflamación y aliviar el dolor.",
+    intro: "Contamos con dos tecnologías láser en nuestra Sede Norte:",
+    rows: [
+      { label: "Láser de erbio Fotona (Er:YAG)", text: "Para eliminación de caries, retiro de carillas, blanqueamiento dental y procedimientos en tejidos blandos." },
+      { label: "Láser Therapy (fotobiomodulación)", text: "Para favorecer la cicatrización, disminuir la inflamación y aliviar el dolor." },
+    ],
   },
   {
     q: "¿Atienden a pacientes con miedo al odontólogo?",
-    a: "Sí. Tenemos protocolos para pacientes con ansiedad dental, explicamos cada paso y, en Sede Norte, el láser permite tratamientos con menos ruido y vibración.",
+    a: "Sí. En MAVA nos enfocamos en el manejo de pacientes con miedo al odontólogo. Usamos tecnología de última generación junto con un trato humanizado que hace la diferencia.",
   },
   {
     q: "¿Qué opinan los pacientes de MAVA?",

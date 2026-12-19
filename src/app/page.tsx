@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 import type { Metadata } from "next";
 import { sedes, generalFaqs, brand } from "@/data/site";
 import {
@@ -25,7 +26,7 @@ const pillars = [
   { k: "Láser Fotona", v: "Tratamientos mínimamente invasivos, con menos ruido y vibración. Sede Norte." },
   { k: "Escáner 3D", v: "Impresiones digitales sin moldes y planificación por computador. Sede Norte." },
   { k: "15+ años", v: "Trayectoria clínica en Bogotá, con actualización constante y evidencia científica." },
-  { k: "Pacientes nerviosos", v: "Protocolos de confort y explicaciones claras en cada paso del tratamiento." },
+  { k: "Pacientes nerviosos", v: "Anestesia digital y un trato humanizado para pacientes con miedo al odontólogo. Ambas sedes." },
 ];
 
 export default function Home() {
@@ -50,11 +51,30 @@ export default function Home() {
       {/* RESPUESTA DIRECTA (AEO / GEO) */}
       <section className="bg-paper pb-8">
         <div className="container-x">
-          <div className="rounded-[28px] border border-ink/10 p-8 sm:p-12">
+          <div className="rounded-[28px] border border-ink/10 p-7 sm:p-12">
             <p className="eyebrow text-stone">En resumen</p>
-            <p className="mt-4 max-w-4xl font-display text-2xl leading-snug sm:text-3xl">
-              {brand.name} es una clínica odontológica en Bogotá con dos sedes. La <strong className="font-bold">Sede Norte</strong> (Cra. 45 #114-44, Usaquén) ofrece odontología general, especializada y tratamientos con láser Fotona y escáner 3D. La <strong className="font-bold">Sede Chapinero</strong> (Cra. 9 #48-51) ofrece odontología general y especializada. Ambas tienen 5,0★ en Google.
+            <p className="mt-4 max-w-3xl font-display text-2xl leading-snug sm:text-3xl">
+              {brand.name} es una clínica odontológica en Bogotá con dos sedes, ambas con 5,0★ en Google.
             </p>
+            <dl className="mt-8 grid gap-6 border-t border-ink/10 pt-8 md:grid-cols-2 md:gap-10">
+              {sedes.map((s) => (
+                <div key={s.id}>
+                  <dt>
+                    <Link href={`/sedes/${s.slug}`} className="font-display text-2xl underline decoration-laser-deep/60 decoration-2 underline-offset-[7px] hover:decoration-ink">
+                      {s.shortName}
+                    </Link>
+                  </dt>
+                  <dd className="mt-3 text-sm text-stone">
+                    {s.address.display} · {s.address.detail}
+                  </dd>
+                  <dd className="mt-3 leading-relaxed text-graphite">
+                    {s.hasLaser
+                      ? "Odontología general y especializada, más tratamientos con láser Fotona y escáner intraoral 3D."
+                      : "Odontología general y especializada: diseño de sonrisa, implantes, rehabilitación oral y ortodoncia."}
+                  </dd>
+                </div>
+              ))}
+            </dl>
           </div>
         </div>
       </section>

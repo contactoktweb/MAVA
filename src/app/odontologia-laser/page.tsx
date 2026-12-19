@@ -1,6 +1,6 @@
 import Image from "next/image";
 import type { Metadata } from "next";
-import { laserServices, sedes, type Faq } from "@/data/site";
+import { laserServices, sedes, generalFaqs, type Faq } from "@/data/site";
 import { PageHero, ServiceCard, CtaBand, FaqSection, CtaButtons, ReviewsSection, CasesSection, MapCard } from "@/components/sections";
 import { JsonLd, SectionHeader, LaserBadge } from "@/components/ui";
 import { graph, webPageSchema } from "@/lib/schema";
@@ -17,9 +17,9 @@ export const metadata: Metadata = {
 
 const faqs: Faq[] = [
   { q: "¿Qué es la odontología láser?", a: "Es el uso de energía láser de precisión en tratamientos dentales para eliminar o modificar tejido de forma selectiva. Permite procedimientos mínimamente invasivos, con menos ruido y vibración que la fresa y, en muchos casos, con menos anestesia y una recuperación más cómoda." },
-  { q: "¿Dónde hay odontología láser en MAVA?", a: "Exclusivamente en MAVA Sede Norte: Cra. 45 #114-44, 3er piso, barrio Navarra, Usaquén, Bogotá. La Sede Chapinero no cuenta con láser." },
+  { q: "¿Dónde hay odontología láser en MAVA?", a: "Exclusivamente en MAVA Sede Norte: Cra. 45 #114-44, 3er piso, barrio San Patricio, Usaquén, Bogotá. La Sede Chapinero no cuenta con láser." },
   { q: "¿Qué tratamientos se hacen con láser en MAVA?", a: "Blanqueamiento láser, retiro de carillas con láser, retiro de caries con láser y cirugías con láser en tejidos blandos." },
-  { q: "¿Qué láser utilizan?", a: "Tecnología láser dental Fotona, reconocida internacionalmente en odontología láser." },
+  generalFaqs.find((f) => f.q.startsWith("¿Qué tipos de láser"))!,
   { q: "¿El láser dental es seguro?", a: "Sí, cuando lo aplica un profesional capacitado con los protocolos y protecciones adecuados (por ejemplo, gafas protectoras para el paciente y el equipo)." },
   { q: "¿Duele el tratamiento con láser?", a: "Suele ser más cómodo que las técnicas convencionales. En muchos procedimientos se reduce la necesidad de anestesia, aunque depende de cada caso." },
 ];
@@ -46,7 +46,7 @@ export default function LaserPage() {
             <SectionHeader eyebrow="Qué es" title="Una luz de precisión, en lugar del ruido de la fresa." />
             <div className="prose-mava mt-8 text-lg">
               <p>La odontología láser utiliza energía de luz concentrada para trabajar sobre el diente, la encía o el hueso de forma selectiva. El resultado: procedimientos <strong>mínimamente invasivos</strong>, con menos vibración, menos sangrado y, en muchos casos, menos anestesia.</p>
-              <p>En MAVA trabajamos con <strong>tecnología láser Fotona</strong>, disponible únicamente en nuestra <strong>Sede Norte</strong>, en Usaquén. Es especialmente valorada por pacientes que le tienen miedo al odontólogo.</p>
+              <p>En MAVA trabajamos con <strong>láser de erbio Fotona (Er:YAG)</strong> para caries, retiro de carillas, blanqueamiento y tejidos blandos, y con <strong>Láser Therapy (fotobiomodulación)</strong> para favorecer la cicatrización, disminuir la inflamación y aliviar el dolor. Ambas tecnologías están en nuestra <strong>Sede Norte</strong>, en Usaquén.</p>
             </div>
           </div>
           <div className="grid grid-cols-2 gap-4">

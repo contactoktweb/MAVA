@@ -50,10 +50,13 @@ export function Hero() {
       <div className="container-x flex flex-1 flex-col justify-end pb-10 pt-[120px] sm:pb-14">
         <div className="grid items-end gap-10 lg:grid-cols-[1fr_240px]">
           <div className="max-w-[52rem]">
-            <p className="hero-rise eyebrow flex items-center gap-3 text-paper/70" style={delay(100)}>
-              <span aria-hidden className="h-px w-8 bg-paper/50" />
-              Clínica dental en Bogotá · Norte y Chapinero
-            </p>
+            <div className="hero-rise flex gap-3" style={delay(100)}>
+              <span aria-hidden className="mt-[0.45rem] h-px w-8 shrink-0 bg-paper/50" />
+              <p className="eyebrow leading-relaxed text-paper/75">
+                <span className="block">Clínica dental en Bogotá</span>
+                <span className="block text-paper/55">Sede Norte · Sede Chapinero</span>
+              </p>
+            </div>
             <h1 className="mt-6 text-[2.9rem] leading-[0.98] tracking-[-0.02em] sm:text-[4.6rem] lg:text-[5.6rem] xl:text-[6.2rem]">
               <span className="hero-rise block" style={delay(200)}>Odontología</span>
               <span className="hero-rise block" style={delay(300)}>especializada y</span>

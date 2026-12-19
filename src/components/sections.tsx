@@ -425,7 +425,7 @@ export function ServicesSection({ list = specializedServices, title, intro, eyeb
           <SectionHeader
             eyebrow={eyebrow ?? "Odontología general y especializada"}
             title={title ?? "Tratamientos disponibles en ambas sedes."}
-            intro={intro ?? "Un mismo equipo y los mismos protocolos de calidad en Norte y Chapinero."}
+            intro={intro ?? "Disponibles en Sede Norte y Sede Chapinero."}
           />
           <TextLink href="/servicios">Todos los servicios</TextLink>
         </div>
@@ -617,13 +617,31 @@ export function FaqSection({ faqs, title, intro, tone = "light", id = "preguntas
                   +
                 </span>
               </summary>
-              <p className="mt-4 max-w-2xl leading-relaxed text-graphite">{f.a}</p>
+              <FaqAnswer f={f} />
             </details>
           ))}
         </div>
       </div>
       {withSchema && <JsonLd data={graph(faqSchema(faqs))} />}
     </section>
+  );
+}
+
+function FaqAnswer({ f }: { f: Faq }) {
+  if (!f.rows) return <p className="mt-4 max-w-2xl leading-relaxed text-graphite">{f.a}</p>;
+  return (
+    <div className="mt-4 max-w-2xl leading-relaxed text-graphite">
+      {f.intro && <p>{f.intro}</p>}
+      <dl className={`space-y-4 ${f.intro ? "mt-4" : ""}`}>
+        {f.rows.map((r) => (
+          <div key={r.label}>
+            <dt className="font-medium text-ink underline decoration-laser-deep/60 decoration-2 underline-offset-[6px]">{r.label}</dt>
+            <dd className="mt-1.5 whitespace-pre-line">{r.text}</dd>
+          </div>
+        ))}
+      </dl>
+      {f.outro && <p className="mt-4">{f.outro}</p>}
+    </div>
   );
 }
 

@@ -64,7 +64,7 @@ export default function EspecialistasPage() {
 
       <section className="bg-ink py-24 text-paper">
         <div className="container-x grid gap-4 sm:grid-cols-3">
-          {["/images/equipo-mava-sonrisas.webp", "/images/recepcion-mava.webp", "/images/odontologia-laser-dra-natalia.webp"].map((src) => (
+          {["/images/escaner-dental-digital-mava.webp", "/images/recepcion-mava.webp", "/images/odontologia-laser-dra-natalia.webp"].map((src) => (
             <div key={src} className="relative aspect-[3/4] overflow-hidden rounded-3xl">
               <Image src={src} alt="Equipo MAVA en la clínica" fill sizes="(min-width:640px) 33vw, 100vw" className="object-cover" />
             </div>
