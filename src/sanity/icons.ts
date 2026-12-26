@@ -1,0 +1,9 @@
+export { CogIcon } from "@sanity/icons/Cog";
+export { CommentIcon } from "@sanity/icons/Comment";
+export { DocumentTextIcon } from "@sanity/icons/DocumentText";
+export { HelpCircleIcon } from "@sanity/icons/HelpCircle";
+export { HomeIcon } from "@sanity/icons/Home";
+export { ImagesIcon } from "@sanity/icons/Images";
+export { PinIcon } from "@sanity/icons/Pin";
+export { SparklesIcon } from "@sanity/icons/Sparkles";
+export { UsersIcon } from "@sanity/icons/Users";

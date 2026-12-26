@@ -19,8 +19,8 @@ const aiBots = [
 export default function robots(): MetadataRoute.Robots {
   return {
     rules: [
-      { userAgent: "*", allow: "/" },
-      ...aiBots.map((ua) => ({ userAgent: ua, allow: "/" })),
+      { userAgent: "*", allow: "/", disallow: "/admin" },
+      ...aiBots.map((ua) => ({ userAgent: ua, allow: "/", disallow: "/admin" })),
     ],
     sitemap: `${SITE_URL}/sitemap.xml`,
     host: SITE_URL,

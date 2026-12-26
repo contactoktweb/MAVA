@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useActionState, useState, type FormEvent } from "react";
-import { sendContact, type ContactState } from "@/app/contactanos/actions";
+import { sendContact, type ContactState } from "@/app/(site)/contactanos/actions";
 import { IconWhatsApp, IconArrow, IconCheck } from "./ui";
 
 type SedeOption = { id: "norte" | "chapinero"; name: string; detail: string; whatsapp: string; laser: boolean };

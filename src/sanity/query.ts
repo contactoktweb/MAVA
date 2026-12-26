@@ -1,0 +1,36 @@
+/** Una sola consulta con todo el contenido publicado del sitio. */
+const foto = `{ alt, hotspot, crop, asset }`;
+
+export const contentQuery = `{
+  "config": *[_id == "configuracion"][0]{ nombre, descripcion, razonSocial, nit, mensajeWhatsapp },
+  "inicio": *[_id == "inicio"][0]{
+    etiqueta, etiqueta2, titulo, introduccion, resumen, seo,
+    "fotos": fotos[]{ titulo, subtitulo, "foto": foto${foto} },
+    pilares[]{ titulo, texto },
+    experiencia{ etiqueta, titulo, introduccion, "fotos": fotos[]${foto} }
+  },
+  "paginas": *[_type == "pagina" && !(_id in path("drafts.**"))]{
+    clave, etiqueta, titulo, introduccion, seo, mision, vision,
+    "foto": foto${foto}, "galeria": galeria[]${foto}
+  },
+  "sedes": *[_type == "sede"]{
+    clave, nombreCorto, nombreGoogle, titular, descripcion, resumen, seo,
+    direccion, direccionDetalle, barrio, direccionCorta, codigoPostal, ubicacion{ lat, lng },
+    telefono, correo, horarios[]{ etiqueta, dias, abre, cierra },
+    googlePlaceId, googleCid, calificacion, numeroResenas,
+    "foto": foto${foto}, "galeria": galeria[]${foto}
+  },
+  "servicios": *[_type == "servicio" && defined(slug.current)] | order(orden asc, nombre asc){
+    "slug": slug.current, nombre, resumen, categoria, sedes, titulo, introduccion, respuesta, seo,
+    beneficios[]{ titulo, texto }, pasos[]{ titulo, texto }, opciones[]{ titulo, texto },
+    preguntas[]{ pregunta, respuesta }, "caso": caso->slug.current, "foto": foto${foto}
+  },
+  "doctores": *[_type == "doctor"] | order(orden asc, nombre asc){ nombre, cargo, "foto": foto${foto} },
+  "casos": *[_type == "caso" && defined(slug.current)] | order(orden asc, titulo asc){
+    "slug": slug.current, titulo, "antes": antes${foto}, "despues": despues${foto}
+  },
+  "resenas": *[_type == "resena"] | order(fecha desc){ "id": _id, autor, calificacion, fecha, sede, texto, enlace },
+  "preguntas": *[_type == "preguntaFrecuente"] | order(orden asc){
+    pregunta, automatica, respuesta, introduccion, filas[]{ etiqueta, texto }, cierre, ubicaciones
+  }
+}`;

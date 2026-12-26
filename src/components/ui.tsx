@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { ReactNode, SVGProps } from "react";
+import { Fragment, type ReactNode, type SVGProps } from "react";
 import { icon, full, wordmark } from "./brand-paths";
 
 /* ----------------------------- Marca ----------------------------- */
@@ -89,6 +89,17 @@ export const IconGoogle = (p: SVGProps<SVGSVGElement>) => (
 );
 
 /* --------------------------- Utilidades --------------------------- */
+
+/** Convierte *texto* en cursiva y los saltos de línea en <br />. */
+export function RichText({ text, emClassName = "italic" }: { text: string; emClassName?: string }) {
+  return text.split("\n").map((line, i) => (
+    <Fragment key={i}>
+      {i > 0 && <br />}
+      {line.split(/\*([^*]+)\*/).map((part, j) => (j % 2 ? <em key={j} className={emClassName}>{part}</em> : part))}
+    </Fragment>
+  ));
+}
+
 
 export function Stars({ value = 5, className = "" }: { value?: number; className?: string }) {
   return (

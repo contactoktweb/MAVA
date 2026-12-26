@@ -1,9 +1,13 @@
 import type { MetadataRoute } from "next";
-import { SITE_URL, sedes, services } from "@/data/site";
+import { SITE_URL } from "@/data/site";
+import { getContent } from "@/lib/content";
 
-const lastModified = new Date("2026-12-15");
+const abs = (src: string) => (src.startsWith("http") ? src.replace(/&/g, "&amp;") : `${SITE_URL}${src}`);
 
-export default function sitemap(): MetadataRoute.Sitemap {
+const lastModified = new Date("2026-12-26");
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const { sedes, services } = await getContent();
   const staticRoutes: [string, number][] = [
     ["", 1],
     ["/sedes", 0.9],
@@ -22,13 +26,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
       url: `${SITE_URL}/sedes/${s.slug}`,
       lastModified,
       priority: 0.9,
-      images: [`${SITE_URL}${s.image}`],
+      images: [abs(s.image)],
     })),
     ...services.map((s) => ({
       url: `${SITE_URL}/servicios/${s.slug}`,
       lastModified,
       priority: 0.8,
-      images: [`${SITE_URL}${s.image}`],
+      images: [abs(s.image)],
     })),
   ];
 }

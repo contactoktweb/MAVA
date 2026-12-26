@@ -1,19 +1,17 @@
 import {
   SITE_URL,
-  brand,
-  sedes,
-  services,
   googleCidLink,
   type Faq,
   type Sede,
   type Service,
 } from "@/data/site";
+import type { SiteContent } from "@/lib/content";
 
 const ORG_ID = `${SITE_URL}/#organization`;
 const sedeId = (s: Sede) => `${SITE_URL}/sedes/${s.slug}#dentist`;
 const abs = (path: string) => (path.startsWith("http") ? path : `${SITE_URL}${path}`);
 
-export function organizationSchema() {
+export function organizationSchema({ brand, sedes }: Pick<SiteContent, "brand" | "sedes">) {
   return {
     "@type": ["Organization", "MedicalOrganization"],
     "@id": ORG_ID,
@@ -42,7 +40,7 @@ export function organizationSchema() {
   };
 }
 
-export function sedeSchema(s: Sede) {
+export function sedeSchema(s: Sede, services: Service[]) {
   const offered = services.filter((sv) => sv.sedes.includes(s.id));
   return {
     "@type": "Dentist",
@@ -90,7 +88,7 @@ export function sedeSchema(s: Sede) {
   };
 }
 
-export function serviceSchema(sv: Service) {
+export function serviceSchema(sv: Service, sedes: Sede[]) {
   return {
     "@type": "Service",
     "@id": `${SITE_URL}/servicios/${sv.slug}#service`,
@@ -143,7 +141,7 @@ export function webPageSchema(opts: { path: string; name: string; description: s
   };
 }
 
-export function websiteSchema() {
+export function websiteSchema(brand: SiteContent["brand"]) {
   return {
     "@type": "WebSite",
     "@id": `${SITE_URL}/#website`,

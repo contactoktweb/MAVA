@@ -1,23 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import {
-  sedes,
-  services,
-  laserServices,
-  specializedServices,
-  doctors,
-  cases as allCases,
-  totalReviews,
-  whatsappLink,
-  mapsLink,
-  mapsEmbed,
-  googleReviewsLink,
-  type Faq,
-  type Sede,
-  type Service,
-} from "@/data/site";
-import { reviews as allReviews, type Review } from "@/data/reviews";
+import { whatsappLink, mapsLink, mapsEmbed, googleReviewsLink, formatRating, type Faq, type Sede, type SedeId, type Service } from "@/data/site";
+import type { Review } from "@/data/reviews";
+import { getContent } from "@/lib/content";
 import { BeforeAfter } from "./BeforeAfter";
 import {
   SectionHeader,
@@ -45,7 +31,7 @@ export function PageHero({
   intro,
   image,
   imageAlt,
-  imagePos = "object-[50%_30%]",
+  imagePos = "50% 30%",
   children,
   crumbs,
 }: {
@@ -54,7 +40,7 @@ export function PageHero({
   intro?: ReactNode;
   image?: string;
   imageAlt?: string;
-  /** Encuadre de la foto de fondo (clase object-position de Tailwind). */
+  /** Encuadre de la foto de fondo (object-position de CSS). */
   imagePos?: string;
   children?: ReactNode;
   crumbs?: { name: string; path: string }[];
@@ -63,7 +49,7 @@ export function PageHero({
     <section className="relative overflow-hidden bg-ink pt-[72px] text-paper">
       {image && (
         <>
-          <Image src={image} alt={imageAlt ?? ""} fill priority sizes="100vw" className={`object-cover opacity-45 ${imagePos}`} />
+          <Image src={image} alt={imageAlt ?? ""} fill priority sizes="100vw" className="object-cover opacity-45" style={{ objectPosition: imagePos }} />
           <div className="absolute inset-0 bg-gradient-to-r from-ink via-ink/85 to-ink/30" aria-hidden />
         </>
       )}
@@ -105,7 +91,8 @@ export function Breadcrumbs({ items }: { items: { name: string; path: string }[]
 
 /* ---------------------------- CTA band ---------------------------- */
 
-export function CtaButtons({ sede, tone = "light" }: { sede?: Sede; tone?: "light" | "dark" }) {
+export async function CtaButtons({ sede, tone = "light" }: { sede?: Sede; tone?: "light" | "dark" }) {
+  const { sedes } = await getContent();
   const targets = sede ? [sede] : sedes;
   return (
     <div className="flex flex-wrap gap-3">
@@ -148,7 +135,8 @@ export function CtaBand({ sede, title, text }: { sede?: Sede; title?: string; te
 
 /* ----------------------------- Sedes ------------------------------ */
 
-export function SedeCard({ sede, priority = false }: { sede: Sede; priority?: boolean }) {
+export async function SedeCard({ sede, priority = false }: { sede: Sede; priority?: boolean }) {
+  const { services } = await getContent();
   const dark = sede.hasLaser;
   const offered = services.filter((s) => s.sedes.includes(sede.id));
   return (
@@ -218,7 +206,8 @@ export function SedeCard({ sede, priority = false }: { sede: Sede; priority?: bo
   );
 }
 
-export function SedesSection({ heading = true }: { heading?: boolean }) {
+export async function SedesSection({ heading = true }: { heading?: boolean }) {
+  const { sedes } = await getContent();
   return (
     <section id="sedes" className="bg-paper py-24 sm:py-32">
       <div className="container-x">
@@ -245,7 +234,8 @@ export function SedesSection({ heading = true }: { heading?: boolean }) {
 
 /* ------------------------ Tabla comparativa ----------------------- */
 
-export function ComparisonTable() {
+export async function ComparisonTable() {
+  const { sedes, specializedServices, laserServices } = await getContent();
   return (
     <section id="comparativa" className="bg-bone py-24 sm:py-32">
       <div className="container-x">
@@ -274,7 +264,7 @@ export function ComparisonTable() {
                 { label: "Odontología general y especializada", rows: specializedServices },
                 { label: "Tecnología láser y digital", rows: laserServices },
               ].map((group) => (
-                <ComparisonGroup key={group.label} label={group.label} rows={group.rows} />
+                <ComparisonGroup key={group.label} label={group.label} rows={group.rows} sedes={sedes} />
               ))}
             </tbody>
           </table>
@@ -284,7 +274,7 @@ export function ComparisonTable() {
   );
 }
 
-function ComparisonGroup({ label, rows }: { label: string; rows: Service[] }) {
+function ComparisonGroup({ label, rows, sedes }: { label: string; rows: Service[]; sedes: Sede[] }) {
   return (
     <>
       <tr className="bg-bone/60">
@@ -325,7 +315,8 @@ function ComparisonGroup({ label, rows }: { label: string; rows: Service[] }) {
 
 /* ------------------------------ Láser ------------------------------ */
 
-export function LaserSection() {
+export async function LaserSection() {
+  const { sedes, laserServices } = await getContent();
   return (
     <section id="laser" className="relative overflow-hidden bg-ink py-24 text-paper sm:py-32">
       <div
@@ -388,7 +379,9 @@ export function LaserSection() {
 
 /* ---------------------------- Servicios ---------------------------- */
 
-export function ServiceCard({ service }: { service: Service }) {
+export async function ServiceCard({ service }: { service: Service }) {
+  const { sedes } = await getContent();
+  const only = service.sedes.length === 1 ? sedes.find((s) => s.id === service.sedes[0]) : undefined;
   return (
     <Link
       href={`/servicios/${service.slug}`}
@@ -405,7 +398,7 @@ export function ServiceCard({ service }: { service: Service }) {
       </div>
       <div className="flex flex-1 flex-col p-7">
         <div className="flex items-center gap-2 text-[0.65rem] uppercase tracking-[0.2em] text-stone">
-          {service.sedes.length === 2 ? "Norte · Chapinero" : <span className="text-laser-deep">Solo Sede Norte</span>}
+          {only ? <span className="text-laser-deep">Solo {only.shortName}</span> : "Norte · Chapinero"}
         </div>
         <h3 className="mt-3 text-2xl">{service.name}</h3>
         <p className="mt-3 flex-1 text-sm leading-relaxed text-graphite">{service.short}</p>
@@ -417,7 +410,8 @@ export function ServiceCard({ service }: { service: Service }) {
   );
 }
 
-export function ServicesSection({ list = specializedServices, title, intro, eyebrow }: { list?: Service[]; title?: ReactNode; intro?: string; eyebrow?: string }) {
+export async function ServicesSection({ title, intro, eyebrow }: { title?: ReactNode; intro?: string; eyebrow?: string }) {
+  const { specializedServices: list } = await getContent();
   return (
     <section id="servicios" className="bg-paper py-24 sm:py-32">
       <div className="container-x">
@@ -457,7 +451,8 @@ export function ValoracionCard() {
 
 /* ------------------------------ Casos ------------------------------ */
 
-export function CasesSection({ slugs, title }: { slugs?: string[]; title?: string }) {
+export async function CasesSection({ slugs, title }: { slugs?: string[]; title?: string }) {
+  const { cases: allCases } = await getContent();
   const list = slugs ? allCases.filter((c) => slugs.includes(c.slug)) : allCases.slice(0, 4);
   if (!list.length) return null;
   return (
@@ -479,14 +474,15 @@ export function CasesSection({ slugs, title }: { slugs?: string[]; title?: strin
 
 /* ----------------------------- Reseñas ----------------------------- */
 
-export function RatingSummary({ tone = "dark" }: { tone?: "dark" | "light" }) {
+export async function RatingSummary({ tone = "dark" }: { tone?: "dark" | "light" }) {
+  const { sedes, rating, ratingValue, totalReviews } = await getContent();
   return (
     <div className={`flex flex-wrap items-center gap-x-6 gap-y-3 ${tone === "light" ? "text-paper" : "text-ink"}`}>
       <div className="flex items-center gap-3">
         <IconGoogle width={26} height={26} />
-        <span className="font-display text-4xl">5,0</span>
+        <span className="font-display text-4xl">{rating}</span>
         <span className="flex flex-col">
-          <Stars />
+          <Stars value={ratingValue} />
           <span className={`text-xs ${tone === "light" ? "text-paper/60" : "text-stone"}`}>{totalReviews} reseñas en Google</span>
         </span>
       </div>
@@ -495,7 +491,7 @@ export function RatingSummary({ tone = "dark" }: { tone?: "dark" | "light" }) {
         {sedes.map((s) => (
           <li key={s.id}>
             <a href={googleReviewsLink(s)} target="_blank" rel="noopener" className="hover:underline">
-              {s.shortName}: <strong className="font-medium">5,0 ★</strong> ({s.rating.count})
+              {s.shortName}: <strong className="font-medium">{formatRating(s.rating.value)} ★</strong> ({s.rating.count})
             </a>
           </li>
         ))}
@@ -530,11 +526,6 @@ export function ReviewCard({ r, clamp = false }: { r: Review; clamp?: boolean })
   );
 }
 
-const featured = (sede?: "norte" | "chapinero", n = 9) =>
-  allReviews
-    .filter((r) => (!sede || r.sede === sede) && r.text.length > 70)
-    .slice(0, n);
-
 /**
  * Fila de reseñas en movimiento continuo. Cada fila repite su contenido dos veces
  * (la segunda copia, oculta para lectores de pantalla) y se desplaza -50 % en bucle.
@@ -564,8 +555,10 @@ function ReviewMarquee({ items, reverse = false, className = "" }: { items: Revi
   );
 }
 
-export function ReviewsSection({ sede, limit = 16, showAllLink = true }: { sede?: "norte" | "chapinero"; limit?: number; showAllLink?: boolean }) {
-  const list = featured(sede, limit);
+export async function ReviewsSection({ sede, limit = 16, showAllLink = true }: { sede?: SedeId; limit?: number; showAllLink?: boolean }) {
+  const { reviews, sedes } = await getContent();
+  const list = reviews.filter((r) => (!sede || r.sede === sede) && r.text.length > 70).slice(0, limit);
+  if (!list.length) return null;
   const rowA = list.filter((_, i) => i % 2 === 0);
   const rowB = list.filter((_, i) => i % 2 === 1);
   return (
@@ -615,7 +608,8 @@ export function ReviewsSection({ sede, limit = 16, showAllLink = true }: { sede?
 
 /* ------------------------------ Equipo ----------------------------- */
 
-export function TeamSection() {
+export async function TeamSection() {
+  const { doctors } = await getContent();
   return (
     <section id="equipo" className="bg-paper py-24 sm:py-32">
       <div className="container-x">

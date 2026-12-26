@@ -1,8 +1,10 @@
 import Link from "next/link";
-import { brand, sedes, services, mapsLink, whatsappLink } from "@/data/site";
+import { mapsLink, whatsappLink } from "@/data/site";
+import { getContent } from "@/lib/content";
 import { LogoFull, IconPin, IconClock, IconPhone, IconMail } from "./ui";
 
-export function Footer() {
+export async function Footer() {
+  const { brand, sedes, services } = await getContent();
   return (
     <footer className="bg-ink text-paper">
       <div className="container-x grid gap-14 py-20 lg:grid-cols-[1.1fr_2fr]">

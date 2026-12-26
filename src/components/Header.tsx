@@ -11,13 +11,13 @@ const nav = [
   { href: "/odontologia-laser", label: "Odontología láser", hint: "Exclusivo Sede Norte", laser: true },
   { href: "/especialistas", label: "Equipo", hint: "Quiénes somos" },
   { href: "/casos-de-exito", label: "Casos", hint: "Antes y después" },
-  { href: "/resenas", label: "Reseñas", hint: "5,0 en Google" },
+  { href: "/resenas", label: "Reseñas", hint: "" },
   { href: "/contactanos", label: "Contacto", hint: "Agenda tu valoración" },
 ];
 
 export type HeaderSede = { id: string; name: string; detail: string; href: string; laser?: boolean };
 
-export function Header({ whatsappHref, sedes }: { whatsappHref: string; sedes: HeaderSede[] }) {
+export function Header({ whatsappHref, sedes, rating }: { whatsappHref: string; sedes: HeaderSede[]; rating: string }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -144,7 +144,7 @@ export function Header({ whatsappHref, sedes }: { whatsappHref: string; sedes: H
                     </span>
                     <span className={`mt-0.5 flex items-center gap-2 text-xs ${n.laser ? "text-laser" : "text-paper/45"}`}>
                       {n.laser && <span className="h-1.5 w-1.5 rounded-full bg-laser shadow-[0_0_8px_var(--color-laser)]" />}
-                      {n.hint}
+                      {n.hint || `${rating} en Google`}
                     </span>
                   </span>
                   <IconArrow

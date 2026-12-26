@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
-import { sedes, totalReviews, whatsappLink } from "@/data/site";
+import { whatsappLink } from "@/data/site";
+import { getContent } from "@/lib/content";
 import { IconWhatsApp, IconGoogle, Stars, IconArrow } from "./ui";
 
 /*
@@ -10,25 +11,37 @@ import { IconWhatsApp, IconGoogle, Stars, IconArrow } from "./ui";
 */
 
 const SLIDE = 7; // segundos por foto
-const slides = [
-  { src: "/images/laser-fotona-tratamiento-dental-bogota.webp", alt: "Tratamiento con láser dental Fotona en MAVA Sede Norte", pos: "object-[68%_40%]", label: "Láser Fotona", sub: "Sede Norte" },
-  { src: "/images/dra-andrea-cardenas-clinica.webp", alt: "Dra. Andrea Cárdenas en un consultorio de MAVA Tecnología Dental", pos: "object-[62%_30%]", label: "Especialistas", sub: "Norte y Chapinero" },
-  { src: "/images/escaner-intraoral-3d-valoracion.webp", alt: "Valoración con escáner intraoral 3D en MAVA Sede Norte", pos: "object-[55%_40%]", label: "Escáner 3D", sub: "Sede Norte" },
-  { src: "/images/clinica-mava-sede-norte-recepcion.webp", alt: "Recepción de MAVA Tecnología Dental Sede Norte", pos: "object-[50%_55%]", label: "Espacios", sub: "Diseñados para ti" },
-];
-const total = SLIDE * slides.length;
+const total = SLIDE * 4; // las animaciones CSS están calculadas para cuatro fotos
 const slideDelay = (i: number) => ({ animationDelay: `${i * SLIDE - 1.4}s`, animationDuration: `${total}s` });
 const delay = (ms: number) => ({ animationDelay: `${ms}ms` });
 
-export function Hero() {
+/** Renglón del titular: *texto* va en cursiva con el subrayado láser. */
+function HeroLine({ line }: { line: string }) {
+  const parts = line.split(/\*([^*]+)\*/);
+  if (parts.length === 1) return line;
+  return parts.map((part, i) =>
+    i % 2 ? (
+      <em key={i} className="relative inline-block italic">
+        {part}
+        <span aria-hidden className="hero-underline absolute -bottom-[0.04em] left-0 right-0 h-[3px] origin-left rounded-full" />
+      </em>
+    ) : (
+      part && <span key={i} className="text-paper/85">{part}</span>
+    ),
+  );
+}
+
+export async function Hero() {
+  const { sedes, home, rating, ratingValue, totalReviews } = await getContent();
   const [norte] = sedes;
+  const { slides } = home;
 
   return (
     <section className="relative isolate flex min-h-[100svh] flex-col overflow-hidden bg-ink text-paper">
       {/* Fotografías a sangre */}
       <div className="absolute inset-0 -z-10">
         {slides.map((s, i) => (
-          <div key={s.src} className="hero-slide absolute inset-0" style={slideDelay(i)}>
+          <div key={i} className="hero-slide absolute inset-0" style={slideDelay(i)}>
             <Image
               src={s.src}
               alt={s.alt}
@@ -36,8 +49,8 @@ export function Hero() {
               priority={i === 0}
               sizes="100vw"
               quality={85}
-              className={`hero-kenburns object-cover ${s.pos}`}
-              style={{ animationDuration: `${total}s` }}
+              className="hero-kenburns object-cover"
+              style={{ animationDuration: `${total}s`, objectPosition: s.pos }}
             />
           </div>
         ))}
@@ -53,23 +66,19 @@ export function Hero() {
             <div className="hero-rise flex gap-3" style={delay(100)}>
               <span aria-hidden className="mt-[0.45rem] h-px w-8 shrink-0 bg-paper/50" />
               <p className="eyebrow leading-relaxed text-paper/75">
-                <span className="block">Clínica dental en Bogotá</span>
-                <span className="block text-paper/55">Sede Norte · Sede Chapinero</span>
+                <span className="block">{home.eyebrow}</span>
+                {home.eyebrow2 && <span className="block text-paper/55">{home.eyebrow2}</span>}
               </p>
             </div>
             <h1 className="mt-6 text-[2.9rem] leading-[0.98] tracking-[-0.02em] sm:text-[4.6rem] lg:text-[5.6rem] xl:text-[6.2rem]">
-              <span className="hero-rise block" style={delay(200)}>Odontología</span>
-              <span className="hero-rise block" style={delay(300)}>especializada y</span>
-              <span className="hero-rise block" style={delay(400)}>
-                <em className="relative inline-block italic">
-                  láser dental
-                  <span aria-hidden className="hero-underline absolute -bottom-[0.04em] left-0 right-0 h-[3px] origin-left rounded-full" />
-                </em>
-                <span className="text-paper/85"> en Bogotá.</span>
-              </span>
+              {home.title.split("\n").map((line, i) => (
+                <span key={i} className="hero-rise block" style={delay(200 + i * 100)}>
+                  <HeroLine line={line} />
+                </span>
+              ))}
             </h1>
             <p className="hero-rise mt-7 max-w-xl text-lg leading-relaxed text-paper/80" style={delay(550)}>
-              Diseño de sonrisa, implantes, rehabilitación oral y ortodoncia en dos sedes. En Sede Norte, además, tecnología láser Fotona y escáner intraoral 3D.
+              {home.intro}
             </p>
             <div className="hero-rise mt-9 flex flex-wrap items-center gap-3" style={delay(680)}>
               <a href={whatsappLink(norte)} target="_blank" rel="noopener" className="btn-light group !py-3 !pl-6 !pr-3">
@@ -87,7 +96,7 @@ export function Hero() {
           {/* Índice de fotos, sincronizado con la transición */}
           <ol aria-hidden className="hero-rise hidden space-y-5 lg:block" style={delay(800)}>
             {slides.map((s, i) => (
-              <li key={s.src} className="flex items-center gap-4">
+              <li key={i} className="flex items-center gap-4">
                 <span className="relative h-11 w-[2px] overflow-hidden rounded-full bg-paper/20">
                   <span className="hero-progress-v absolute inset-0 origin-top bg-paper" style={slideDelay(i)} />
                 </span>
@@ -109,8 +118,8 @@ export function Hero() {
             <IconGoogle width={22} height={22} />
             <span>
               <span className="flex items-center gap-2">
-                <span className="font-display text-xl leading-none">5,0</span>
-                <Stars />
+                <span className="font-display text-xl leading-none">{rating}</span>
+                <Stars value={ratingValue} />
               </span>
               <span className="block text-xs text-paper/60">{totalReviews} reseñas en Google</span>
             </span>

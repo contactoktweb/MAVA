@@ -1,5 +1,10 @@
 export const SITE_URL = "https://mavatecnologiadental.com";
 
+/*
+ * Contenido de respaldo y de carga inicial.
+ * El contenido que se ve en la web se edita en /admin (Sanity) y se lee con getContent() (src/lib/content.ts).
+ * Este archivo solo se usa si Sanity no está disponible al compilar o si el panel está vacío.
+ */
 export const brand = {
   name: "MAVA Tecnología Dental",
   shortName: "MAVA",
@@ -32,7 +37,8 @@ export type Sede = {
     postalCode: string;
   };
   geo: { lat: number; lng: number };
-  phone: { display: string; e164: string; whatsapp: string };
+  /** `message` es el texto con el que se abre WhatsApp. */
+  phone: { display: string; e164: string; whatsapp: string; message?: string };
   email: string;
   hours: { label: string; days: string[]; opens: string; closes: string }[];
   placeId: string;
@@ -41,6 +47,13 @@ export type Sede = {
   hasLaser: boolean;
   image: string;
   imageAlt: string;
+  /** Titular de la página de la sede (*cursiva* entre asteriscos). */
+  heroTitle: string;
+  /** Una frase para el bloque "En resumen" del inicio. */
+  brief: string;
+  gallery: { src: string; alt: string }[];
+  seoTitle?: string;
+  seoDescription?: string;
 };
 
 export const sedes: Sede[] = [
@@ -74,6 +87,14 @@ export const sedes: Sede[] = [
     hasLaser: true,
     image: "/images/clinica-mava-sede-norte-recepcion.webp",
     imageAlt: "Recepción de MAVA Tecnología Dental Sede Norte en Bogotá",
+    heroTitle: "Sede Norte: odontología *láser* y especializada.",
+    brief: "Odontología general y especializada, más tratamientos con láser Fotona y escáner intraoral 3D.",
+    gallery: [
+      { src: "/images/consultorio-sede-norte.webp", alt: "Instalaciones de MAVA Sede Norte" },
+      { src: "/images/recepcion-mava.webp", alt: "Instalaciones de MAVA Sede Norte" },
+      { src: "/images/instalaciones-mava.webp", alt: "Instalaciones de MAVA Sede Norte" },
+    ],
+    seoTitle: "Sede Norte (Usaquén): odontología láser",
   },
   {
     id: "chapinero",
@@ -105,14 +126,17 @@ export const sedes: Sede[] = [
     hasLaser: false,
     image: "/images/equipo-mava-tecnologia-dental.webp",
     imageAlt: "Equipo de MAVA Tecnología Dental",
+    heroTitle: "Sede Chapinero: odontología *general y especializada*.",
+    brief: "Odontología general y especializada: diseño de sonrisa, implantes, rehabilitación oral y ortodoncia.",
+    gallery: [],
+    seoTitle: "Sede Chapinero: odontología especializada",
   },
 ];
 
-export const getSede = (id: SedeId) => sedes.find((s) => s.id === id)!;
+/** 5 → "5,0" */
+export const formatRating = (v: number) => v.toFixed(1).replace(".", ",");
 
-export const totalReviews = sedes.reduce((n, s) => n + s.rating.count, 0);
-
-export const whatsappLink = (sede: Sede = sedes[0], text = brand.whatsappMessage) =>
+export const whatsappLink = (sede: Sede, text = sede.phone.message ?? brand.whatsappMessage) =>
   `https://wa.me/${sede.phone.whatsapp}?text=${encodeURIComponent(text)}`;
 
 export const mapsLink = (sede: Sede) =>
@@ -133,6 +157,8 @@ export const googleCidLink = (sede: Sede) => `https://maps.google.com/?cid=${sed
  * Pregunta frecuente. `a` es el texto plano (se usa en los datos estructurados).
  * `rows` (opcional) lo muestra en filas con etiqueta subrayada; `intro` y `outro` lo envuelven.
  */
+export type FaqAuto = "direcciones" | "horarios" | "whatsapp" | "calificacion" | "laser";
+export type FaqPlace = "general" | "laser";
 export type Faq = { q: string; a: string; intro?: string; rows?: { label: string; text: string }[]; outro?: string };
 
 export type Service = {
@@ -143,6 +169,7 @@ export type Service = {
   sedes: SedeId[];
   title: string;
   metaDescription: string;
+  seoTitle?: string;
   intro: string;
   answer: string; // respuesta directa (AEO) a "¿qué es?"
   benefits: { title: string; text: string }[];
@@ -437,16 +464,13 @@ export const services: Service[] = [
   },
 ];
 
-export const getService = (slug: string) => services.find((s) => s.slug === slug);
-export const specializedServices = services.filter((s) => s.category === "especializada");
-export const laserServices = services.filter((s) => s.category === "laser");
-export const servicesForSede = (id: SedeId) => services.filter((s) => s.sedes.includes(id));
 
 /* ------------------------------------------------------------------ */
 /* Equipo                                                               */
 /* ------------------------------------------------------------------ */
 
-export const doctors = [
+export type Doctor = { name: string; role: string; image: string };
+export const doctors: Doctor[] = [
   { name: "Dr. Luis Carlos Sierra", role: "Rehabilitador e implantólogo", image: "/images/dr-luis-carlos-sierra.webp" },
   { name: "Dra. Natalia Sánchez", role: "Odontóloga estética", image: "/images/dra-natalia-sanchez.webp" },
   { name: "Dra. Andrea Cárdenas", role: "Gerente y ortodoncista", image: "/images/dra-andrea-cardenas.webp" },
@@ -456,7 +480,8 @@ export const doctors = [
 /* Casos antes / después                                                */
 /* ------------------------------------------------------------------ */
 
-export const cases = [
+export type Case = { slug: string; title: string; before: string; after: string };
+export const cases: Case[] = [
   { slug: "diseno-de-sonrisa", title: "Diseño de sonrisa", before: "/images/caso-diseno-sonrisa-antes.webp", after: "/images/caso-diseno-sonrisa-despues.webp" },
   { slug: "implantes", title: "Implante dental", before: "/images/caso-implante-antes.webp", after: "/images/caso-implante-despues.webp" },
   { slug: "blanqueamiento", title: "Blanqueamiento láser", before: "/images/caso-blanqueamiento-antes.webp", after: "/images/caso-blanqueamiento-despues.webp" },
@@ -475,48 +500,95 @@ export const formatHour = (hhmm: string) => {
   const h12 = h % 12 === 0 ? 12 : h % 12;
   return `${h12}:${String(m).padStart(2, "0")} ${h < 12 ? "a. m." : "p. m."}`;
 };
-const hoursText = (s: Sede) => s.hours.map((h) => `${h.label}: ${formatHour(h.opens)} – ${formatHour(h.closes)}`).join("\n");
-const addressText = (s: Sede) => `${s.address.display}\n${s.address.detail}, Bogotá`;
 
-export const generalFaqs: Faq[] = [
+/** Pregunta con dónde se muestra y, si `auto` está definido, respuesta generada con los datos de las sedes. */
+export type FaqSource = Omit<Faq, "a"> & { a?: string; auto?: FaqAuto; places: FaqPlace[] };
+
+const hoursText = (s: Sede) => s.hours.map((h) => `${h.label}: ${formatHour(h.opens)} – ${formatHour(h.closes)}`).join("\n");
+
+/** Texto plano equivalente a las filas; es lo que leen buscadores y asistentes de IA. */
+const flatten = (f: { intro?: string; rows?: Faq["rows"]; outro?: string }) =>
+  [f.intro, ...(f.rows ?? []).map((r) => `${r.label}: ${r.text.replace(/\n/g, ", ").replace(/[.\s]*$/, "")}.`), f.outro].filter(Boolean).join(" ");
+
+export function resolveFaq(f: FaqSource, sedes: Sede[]): Faq {
+  const { q, intro, outro } = f;
+  const laser = sedes.filter((s) => s.hasLaser);
+  const noLaser = sedes.filter((s) => !s.hasLaser);
+  switch (f.auto) {
+    case "direcciones":
+      return {
+        q, intro, outro,
+        a: sedes.map((s) => `${s.shortName}: ${s.address.display}, ${s.address.detail}, Bogotá.`).join(" "),
+        rows: sedes.map((s) => ({ label: s.shortName, text: `${s.address.display}\n${s.address.detail}, Bogotá` })),
+      };
+    case "horarios":
+      return {
+        q, intro, outro,
+        a: sedes
+          .map((s) => `${s.shortName}: ${s.hours.map((h) => `${h.label.toLowerCase()} de ${formatHour(h.opens)} a ${formatHour(h.closes)}`).join(" y ")}.`)
+          .join(" "),
+        rows: sedes.map((s) => ({ label: s.shortName, text: hoursText(s) })),
+      };
+    case "whatsapp":
+      return {
+        q, intro, outro,
+        a: [`Escríbenos por WhatsApp: ${sedes.map((s) => `${s.shortName} al ${s.phone.display}`).join(" o ")}.`, outro].filter(Boolean).join(" "),
+        rows: sedes.map((s) => ({ label: s.shortName, text: `WhatsApp ${s.phone.display}` })),
+      };
+    case "calificacion":
+      return {
+        q,
+        a: [
+          `Calificación de MAVA en Google: ${sedes.map((s) => `${formatRating(s.rating.value)} sobre 5 en ${s.shortName} (${s.rating.count} reseñas)`).join(" y ")}.`,
+          outro,
+        ].filter(Boolean).join(" "),
+      };
+    case "laser":
+      return {
+        q,
+        a: [
+          `Exclusivamente en MAVA ${laser.map((s) => `${s.shortName}: ${s.address.display}, ${s.address.detail}, Bogotá`).join("; ")}.`,
+          noLaser.length ? `La ${noLaser.map((s) => s.shortName).join(" y la ")} no cuenta con láser.` : "",
+          outro,
+        ].filter(Boolean).join(" "),
+      };
+    default:
+      return f.rows?.length ? { q, intro, outro, rows: f.rows, a: flatten(f) } : { q, a: f.a ?? "" };
+  }
+}
+
+export const faqs: FaqSource[] = [
   {
     q: "¿Qué diferencia hay entre la Sede Norte y la Sede Chapinero de MAVA?",
-    a: "Ambas sedes ofrecen odontología general y especializada (diseño de sonrisa, implantes, rehabilitación oral y ortodoncia), anestesia digital y atención especial a pacientes nerviosos. La Sede Norte, en Usaquén, además cuenta con tecnología láser Fotona y escáner intraoral 3D, por lo que allí se realizan el blanqueamiento láser, el retiro de carillas con láser, el retiro de caries con láser, las cirugías con láser y el escaneo dental digital.",
+    places: ["general"],
     rows: [
       { label: "Ambas sedes", text: "Odontología general y especializada: diseño de sonrisa, implantes, rehabilitación oral y ortodoncia. Anestesia digital y atención especial a pacientes nerviosos." },
       { label: "Solo Sede Norte", text: "Láser Fotona y escáner intraoral 3D: blanqueamiento láser, retiro de carillas y de caries con láser, cirugías con láser y escaneo dental digital." },
     ],
   },
-  {
-    q: "¿Dónde queda MAVA Tecnología Dental en Bogotá?",
-    a: sedes.map((s) => `${s.shortName}: ${s.address.display}, ${s.address.detail}, Bogotá.`).join(" "),
-    rows: sedes.map((s) => ({ label: s.shortName, text: addressText(s) })),
-  },
-  {
-    q: "¿Cuál es el horario de atención?",
-    a: sedes
-      .map((s) => `${s.shortName}: ${s.hours.map((h) => `${h.label.toLowerCase()} de ${formatHour(h.opens)} a ${formatHour(h.closes)}`).join(" y ")}.`)
-      .join(" "),
-    rows: sedes.map((s) => ({ label: s.shortName, text: hoursText(s) })),
-  },
+  { q: "¿Dónde queda MAVA Tecnología Dental en Bogotá?", auto: "direcciones", places: ["general"] },
+  { q: "¿Cuál es el horario de atención?", auto: "horarios", places: ["general"] },
   {
     q: "¿Cómo agendo una valoración?",
-    a: "Escríbenos por WhatsApp: Sede Norte al 316 289 8006 o Sede Chapinero al 322 703 3723. También puedes dejar tus datos en el formulario de contacto. Te confirmamos fecha, hora y sede.",
-    rows: sedes.map((s) => ({ label: s.shortName, text: `WhatsApp ${s.phone.display}` })),
+    auto: "whatsapp",
     outro: "También puedes dejar tus datos en el formulario de contacto. Te confirmamos fecha, hora y sede.",
+    places: ["general"],
   },
   {
     q: "¿Qué tecnología manejan en MAVA?",
-    a: "Contamos con láser dental Fotona, escáner intraoral y modelos digitales 3D (Sede Norte). En ambas sedes manejamos anestesia digital, ortodoncia invisible, planificación digital de tratamientos y opciones de sedación. Integramos tecnología y experiencia profesional para ofrecer tratamientos más precisos, seguros y confortables.",
+    places: ["general"],
     rows: [
       { label: "Sede Norte", text: "Láser dental Fotona, escáner intraoral y modelos digitales 3D." },
       { label: "Ambas sedes", text: "Anestesia digital, ortodoncia invisible, planificación digital de tratamientos y opciones de sedación." },
     ],
     outro: "Integramos tecnología y experiencia profesional para ofrecer tratamientos más precisos, seguros y confortables.",
   },
+  { q: "¿Qué es la odontología láser?", places: ["laser"], a: "Es el uso de energía láser de precisión en tratamientos dentales para eliminar o modificar tejido de forma selectiva. Permite procedimientos mínimamente invasivos, con menos ruido y vibración que la fresa y, en muchos casos, con menos anestesia y una recuperación más cómoda." },
+  { q: "¿Dónde hay odontología láser en MAVA?", auto: "laser", places: ["laser"] },
+  { q: "¿Qué tratamientos se hacen con láser en MAVA?", places: ["laser"], a: "Blanqueamiento láser, retiro de carillas con láser, retiro de caries con láser y cirugías con láser en tejidos blandos." },
   {
     q: "¿Qué tipos de láser manejan en MAVA?",
-    a: "Contamos con dos tecnologías láser en nuestra Sede Norte. Láser de erbio Fotona (Er:YAG): para eliminación de caries, retiro de carillas, blanqueamiento dental y procedimientos en tejidos blandos. Láser Therapy (fotobiomodulación): para favorecer la cicatrización, disminuir la inflamación y aliviar el dolor.",
+    places: ["general", "laser"],
     intro: "Contamos con dos tecnologías láser en nuestra Sede Norte:",
     rows: [
       { label: "Láser de erbio Fotona (Er:YAG)", text: "Para eliminación de caries, retiro de carillas, blanqueamiento dental y procedimientos en tejidos blandos." },
@@ -525,10 +597,15 @@ export const generalFaqs: Faq[] = [
   },
   {
     q: "¿Atienden a pacientes con miedo al odontólogo?",
+    places: ["general"],
     a: "Sí. En MAVA nos enfocamos en el manejo de pacientes con miedo al odontólogo. Usamos tecnología de última generación junto con un trato humanizado que hace la diferencia.",
   },
   {
     q: "¿Qué opinan los pacientes de MAVA?",
-    a: `MAVA tiene una calificación de 5,0 sobre 5 en Google en sus dos sedes, con 61 reseñas en Sede Norte y 10 en Sede Chapinero (diciembre de 2026). Los pacientes destacan la calidad humana, las explicaciones claras y la tecnología.`,
+    auto: "calificacion",
+    outro: "Los pacientes destacan la calidad humana, las explicaciones claras y la tecnología.",
+    places: ["general"],
   },
+  { q: "¿El láser dental es seguro?", places: ["laser"], a: "Sí, cuando lo aplica un profesional capacitado con los protocolos y protecciones adecuados (por ejemplo, gafas protectoras para el paciente y el equipo)." },
+  { q: "¿Duele el tratamiento con láser?", places: ["laser"], a: "Suele ser más cómodo que las técnicas convencionales. En muchos procedimientos se reduce la necesidad de anestesia, aunque depende de cada caso." },
 ];
