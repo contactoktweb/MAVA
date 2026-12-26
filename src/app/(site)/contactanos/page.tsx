@@ -42,7 +42,7 @@ export default async function ContactPage() {
               whatsapp: s.phone.whatsapp,
               laser: s.hasLaser,
             }))}
-            services={services.map((s) => ({ slug: s.slug, name: s.name, laser: s.category === "laser" }))}
+            services={services.map((s) => ({ slug: s.slug, name: s.name, sedes: s.sedes }))}
           />
         </div>
       </section>

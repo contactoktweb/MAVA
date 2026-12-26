@@ -6,7 +6,7 @@ import { sendContact, type ContactState } from "@/app/(site)/contactanos/actions
 import { IconWhatsApp, IconArrow, IconCheck } from "./ui";
 
 type SedeOption = { id: "norte" | "chapinero"; name: string; detail: string; whatsapp: string; laser: boolean };
-type ServiceOption = { slug: string; name: string; laser: boolean };
+type ServiceOption = { slug: string; name: string; sedes: SedeOption["id"][] };
 
 const horarios = ["Mañana", "Tarde", "Sábado", "Cualquier horario"];
 
@@ -28,7 +28,7 @@ export function ContactForm({
   const [sede, setSede] = useState<SedeOption["id"]>("norte");
   const [waHref, setWaHref] = useState("");
   const current = sedes.find((s) => s.id === sede)!;
-  const available = services.filter((s) => !s.laser || current.laser);
+  const available = services.filter((s) => s.sedes.includes(sede));
   const errors = state.status === "error" ? state.fields ?? {} : {};
 
   function whatsappHref(form: HTMLFormElement) {
