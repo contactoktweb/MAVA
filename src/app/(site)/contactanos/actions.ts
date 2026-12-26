@@ -1,7 +1,8 @@
 "use server";
 
-import type { SedeId } from "@/data/site";
+import * as local from "@/data/site";
 import { getContent } from "@/lib/content";
+import { formsEnabled, saveForm } from "@/lib/forms";
 
 export type ContactState =
   | { status: "idle" }
@@ -18,9 +19,8 @@ const escapeHtml = (s: string) =>
   s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
 /**
- * Envía la solicitud de contacto por correo con Resend.
- * Requiere en Vercel: RESEND_API_KEY y CONTACT_FROM_EMAIL (remitente de un dominio verificado en Resend).
- * Opcional: CONTACT_TO_EMAIL para recibir todo en un único buzón en lugar del correo de cada sede.
+ * Recibe el formulario de contacto: lo guarda en /admin → Formularios (SANITY_API_WRITE_TOKEN).
+ * Si además existen RESEND_API_KEY y CONTACT_FROM_EMAIL, avisa por correo a la sede elegida.
  */
 export async function sendContact(_prev: ContactState, formData: FormData): Promise<ContactState> {
   // Campo trampa para bots: si viene lleno, fingimos éxito.
@@ -29,7 +29,7 @@ export async function sendContact(_prev: ContactState, formData: FormData): Prom
   const nombre = clean(formData.get("nombre"), 120);
   const telefono = clean(formData.get("telefono"), 40);
   const email = clean(formData.get("email"), 160);
-  const sedeId = clean(formData.get("sede"), 20) as SedeId;
+  const sedeId = clean(formData.get("sede"), 20) as local.SedeId;
   const servicioSlug = clean(formData.get("servicio"), 80);
   const horario = clean(formData.get("horario"), 40);
   const mensaje = clean(formData.get("mensaje"), 2000);
@@ -43,51 +43,59 @@ export async function sendContact(_prev: ContactState, formData: FormData): Prom
   if (!acepta) fields.acepta = "Debes autorizar el tratamiento de datos.";
   if (Object.keys(fields).length) return { status: "error", message: "Revisa los campos marcados.", fields };
 
-  const apiKey = process.env.RESEND_API_KEY;
-  const from = process.env.CONTACT_FROM_EMAIL;
-  if (!apiKey || !from) {
-    return { status: "error", message: "El envío por correo no está configurado. Escríbenos por WhatsApp." };
-  }
+  if (!formsEnabled()) return { status: "error", message: "El formulario no está disponible por ahora." };
 
-  const { sedes, services } = await getContent();
+  // Solo hace falta para el nombre del tratamiento y el correo de la sede: si falla, no debe frenar el envío.
+  const { sedes, services } = await getContent().catch(() => local);
   const sede = sedes.find((s) => s.id === sedeId)!;
   const servicio = services.find((s) => s.slug === servicioSlug)?.name ?? "Valoración general";
-  const to = process.env.CONTACT_TO_EMAIL || sede.email;
 
-  const rows: [string, string][] = [
+  try {
+    await saveForm({
+      nombre,
+      telefono,
+      correo: email || undefined,
+      sede: sedeId,
+      servicio,
+      horario: horario || undefined,
+      mensaje: mensaje || undefined,
+    });
+  } catch (error) {
+    console.error(error);
+    return { status: "error", message: "No pudimos enviar tu solicitud. Inténtalo de nuevo." };
+  }
+
+  // El aviso por correo es un extra: si falla, el formulario ya quedó guardado.
+  await notifyByEmail(sede.email, sede.shortName, [
     ["Nombre", nombre],
     ["Teléfono / WhatsApp", telefono],
     ["Correo", email || "—"],
-    ["Sede", sede.shortName],
     ["Tratamiento de interés", servicio],
     ["Horario preferido", horario || "—"],
     ["Mensaje", mensaje || "—"],
-  ];
+  ], email).catch((error) => console.error(error));
+  return { status: "ok" };
+}
 
-  const html = `<div style="font-family:Arial,sans-serif;color:#0a0a0b">
-    <h2 style="margin:0 0 16px">Nueva solicitud de valoración · ${escapeHtml(sede.shortName)}</h2>
-    <table cellpadding="8" style="border-collapse:collapse">${rows
-      .map(([k, v]) => `<tr><td style="color:#8b8780;vertical-align:top">${k}</td><td style="white-space:pre-line">${escapeHtml(v)}</td></tr>`)
-      .join("")}</table>
-    <p style="color:#8b8780;font-size:12px;margin-top:24px">Enviado desde el formulario de mavatecnologiadental.com. El paciente autorizó el tratamiento de sus datos (Ley 1581 de 2012).</p>
-  </div>`;
-
-  try {
-    const res = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        from,
-        to: [to],
-        reply_to: email || undefined,
-        subject: `Solicitud de valoración — ${nombre} (${sede.shortName})`,
-        html,
-        text: rows.map(([k, v]) => `${k}: ${v}`).join("\n"),
-      }),
-    });
-    if (!res.ok) throw new Error(`Resend ${res.status}`);
-    return { status: "ok" };
-  } catch {
-    return { status: "error", message: "No pudimos enviar tu solicitud. Inténtalo de nuevo o escríbenos por WhatsApp." };
-  }
+async function notifyByEmail(to: string, sede: string, rows: [string, string][], replyTo: string) {
+  const apiKey = process.env.RESEND_API_KEY;
+  const from = process.env.CONTACT_FROM_EMAIL;
+  if (!apiKey || !from) return;
+  const cells = rows
+    .map(([k, v]) => `<tr><td style="color:#8b8780;vertical-align:top">${k}</td><td>${escapeHtml(v)}</td></tr>`)
+    .join("");
+  const res = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+    signal: AbortSignal.timeout(8_000),
+    body: JSON.stringify({
+      from,
+      to: [to],
+      reply_to: replyTo || undefined,
+      subject: `Solicitud de valoración: ${rows[0][1]} (${sede})`,
+      html: `<div style="font-family:Arial,sans-serif;color:#0a0a0b"><h2 style="margin:0 0 16px">Nueva solicitud de valoración · ${escapeHtml(sede)}</h2><table cellpadding="8" style="border-collapse:collapse">${cells}</table></div>`,
+      text: rows.map(([k, v]) => `${k}: ${v}`).join("\n"),
+    }),
+  });
+  if (!res.ok) throw new Error(`Resend respondió ${res.status}`);
 }

@@ -1,3 +1,6 @@
+export { BlockContentIcon } from "@sanity/icons/BlockContent";
+export { EnvelopeIcon } from "@sanity/icons/Envelope";
+export { MobileDeviceIcon as PhoneIcon } from "@sanity/icons/MobileDevice";
 export { CogIcon } from "@sanity/icons/Cog";
 export { CommentIcon } from "@sanity/icons/Comment";
 export { DocumentTextIcon } from "@sanity/icons/DocumentText";

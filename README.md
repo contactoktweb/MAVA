@@ -17,12 +17,16 @@ El contenido se edita en `/admin` (Sanity Studio, proyecto `wdzyp0yq`, dataset `
 - `sanity.config.ts`, `src/sanity/`: esquemas, menú del panel y consulta.
 - `src/lib/content.ts`: `getContent()` lee todo el contenido y lo cachea 60 segundos. Si Sanity falla, la web conserva la última versión buena; si falla al compilar, usa el contenido local.
 - `src/data/`: contenido de respaldo y de carga inicial. Editarlo **no** cambia la web una vez cargado el panel.
-- `scripts/seed-sanity.mts`: carga inicial. Solo crea lo que falta; con `--reemplazar` pisa lo editado en el panel.
+- `scripts/seed-sanity.mts`: carga inicial. Solo actúa si el panel está vacío; con `--reemplazar` pisa lo editado.
 - La dirección de cada despliegue debe estar en los orígenes CORS del proyecto (con credenciales) para poder entrar a `/admin`.
 
-El token de Sanity solo se usa para la carga inicial. No va en el código ni en Vercel: la web lee un dataset público.
+### Formularios
 
-Siguen en el código: los títulos de las secciones internas, la comparación láser/convencional y la política de privacidad.
+Lo que llenan los pacientes en `/contactanos` se guarda en `/admin` → Formularios. Requiere en Vercel la variable `SANITY_API_WRITE_TOKEN` (token con permiso Editor, marcada como sensible). Sin ella, el botón abre WhatsApp con los datos. Con `RESEND_API_KEY` y `CONTACT_FROM_EMAIL` además avisa por correo a la sede.
+
+El dataset es público: los formularios llevan un punto en el `_id` (`formulario.…`) para que Sanity no los entregue sin iniciar sesión. No cambiar ese prefijo.
+
+El token nunca va en el código: el repositorio es público.
 
 `public/images/` y `public/brand/` guardan las fotos de respaldo y los logos. `/llms.txt` se genera con el contenido vigente.
 

@@ -2,14 +2,14 @@ import Image from "next/image";
 import { getContent } from "@/lib/content";
 import { pageMetadata } from "@/lib/metadata";
 import { SITE_URL } from "@/data/site";
-import { PageHero, CtaBand, ReviewsSection } from "@/components/sections";
+import { PageHero, CtaBand, ReviewsSection, header } from "@/components/sections";
 import { JsonLd, SectionHeader, RichText } from "@/components/ui";
 import { graph, webPageSchema } from "@/lib/schema";
 
 export const generateMetadata = () => pageMetadata("especialistas");
 
 export default async function EspecialistasPage() {
-  const { pages, doctors, brand } = await getContent();
+  const { pages, doctors, brand, sections } = await getContent();
   const page = pages.especialistas;
   return (
     <>
@@ -38,7 +38,7 @@ export default async function EspecialistasPage() {
 
       <section className="bg-paper pb-24">
         <div className="container-x">
-          <SectionHeader eyebrow="Equipo clínico" title="Nuestros especialistas." />
+          <SectionHeader {...header(sections.equipoClinico)} />
           <ul className="mt-14 grid gap-8 sm:grid-cols-3">
             {doctors.map((d) => (
               <li key={d.name}>

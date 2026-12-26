@@ -4,14 +4,14 @@ import { getContent } from "@/lib/content";
 import { LogoFull, IconPin, IconClock, IconPhone, IconMail } from "./ui";
 
 export async function Footer() {
-  const { brand, sedes, services } = await getContent();
+  const { brand, sedes, services, sections } = await getContent();
   return (
     <footer className="bg-ink text-paper">
       <div className="container-x grid gap-14 py-20 lg:grid-cols-[1.1fr_2fr]">
         <div>
           <LogoFull className="h-36 w-auto" />
           <p className="mt-8 max-w-xs text-sm leading-relaxed text-paper/60">
-            Odontología general, especializada y láser en Bogotá. Dos sedes, un mismo estándar de precisión y calidad humana.
+            {sections.pie.intro}
           </p>
         </div>
 

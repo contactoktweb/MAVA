@@ -1,13 +1,14 @@
 /*
  * Carga inicial del panel: sube a Sanity los textos y fotos que estaban en el código.
  *
- *   SANITY_API_WRITE_TOKEN=... npx tsx scripts/seed-sanity.mts            crea solo lo que falta
+ *   SANITY_API_WRITE_TOKEN=... npx tsx scripts/seed-sanity.mts                solo si el panel está vacío
  *   SANITY_API_WRITE_TOKEN=... npx tsx scripts/seed-sanity.mts --reemplazar   PISA lo editado en el panel
  */
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { basename, join } from "node:path";
 import { home, pages, type Picture } from "../src/data/pages";
+import { laserPhoto, sectionKeys, sections, type SectionText } from "../src/data/sections";
 import { reviews } from "../src/data/reviews";
 import { brand, cases, doctors, faqs, sedes, services } from "../src/data/site";
 import { apiVersion, dataset, projectId } from "../src/sanity/env";
@@ -87,6 +88,37 @@ async function build() {
     seo: seo(home.seoTitle, home.seoDescription),
   });
 
+  docs.push({
+    _id: "contacto",
+    _type: "contacto",
+    mensajeWhatsapp: brand.whatsappMessage,
+    ...Object.fromEntries(
+      sedes.map((s) => [
+        s.id,
+        {
+          direccion: s.address.display,
+          direccionDetalle: s.address.detail,
+          barrio: s.address.neighborhood,
+          telefono: s.phone.display,
+          correo: s.email,
+          horarios: keyed(s.hours.map((h) => ({ _type: "horario", etiqueta: h.label, dias: h.days, abre: h.opens, cierra: h.closes }))),
+        },
+      ]),
+    ),
+  });
+
+  docs.push({
+    _id: "secciones",
+    _type: "secciones",
+    ...Object.fromEntries(
+      sectionKeys.map((k) => {
+        const t: SectionText = sections[k];
+        return [k, { ...(t.eyebrow && { etiqueta: t.eyebrow }), ...(k !== "pie" && { titulo: t.title }), ...(t.intro && { introduccion: t.intro }) }];
+      }),
+    ),
+    fotoLaser: await foto(laserPhoto),
+  });
+
   for (const [clave, p] of Object.entries(pages)) {
     docs.push({
       _id: `pagina-${clave}`,
@@ -98,6 +130,13 @@ async function build() {
       ...(p.image && { foto: await foto(p.image) }),
       ...(p.mission && { mision: p.mission }),
       ...(p.vision && { vision: p.vision }),
+      ...(p.body && { cuerpo: p.body }),
+      ...(p.note && { nota: p.note }),
+      ...(p.bullets && { puntos: p.bullets }),
+      ...(p.comparison && {
+        comparacion: keyed(p.comparison.map((c) => ({ _type: "comparacionFila", aspecto: c.aspect, laser: c.laser, convencional: c.conventional }))),
+      }),
+      ...(p.parts && { apartados: bloques(p.parts) }),
       ...(p.gallery && { galeria: await fotos(p.gallery) }),
       seo: seo(p.seoTitle, p.seoDescription),
     });
@@ -109,12 +148,6 @@ async function build() {
       _type: "sede",
       clave: s.id,
       nombreCorto: s.shortName,
-      direccion: s.address.display,
-      direccionDetalle: s.address.detail,
-      barrio: s.address.neighborhood,
-      telefono: s.phone.display,
-      correo: s.email,
-      horarios: keyed(s.hours.map((h) => ({ _type: "horario", etiqueta: h.label, dias: h.days, abre: h.opens, cierra: h.closes }))),
       titular: s.heroTitle,
       descripcion: s.summary,
       resumen: s.brief,
@@ -212,11 +245,17 @@ async function build() {
     _type: "configuracion",
     nombre: brand.name,
     descripcion: brand.description,
-    mensajeWhatsapp: brand.whatsappMessage,
     razonSocial: brand.legalName,
     nit: brand.taxID,
   });
   return docs;
+}
+
+// Una vez cargado, repetir la carga reviviría lo que se haya eliminado en el panel.
+const loaded = await call(`${api}/data/query/${dataset}?query=${encodeURIComponent('defined(*[_id == "configuracion"][0]._id)')}`, { headers: auth });
+if (loaded.result && !replace) {
+  console.log("El panel ya tiene contenido: no se cambia nada.");
+  process.exit(0);
 }
 
 const docs = await build();

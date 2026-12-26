@@ -2,7 +2,13 @@
 const foto = `{ alt, hotspot, crop, asset }`;
 
 export const contentQuery = `{
-  "config": *[_id == "configuracion"][0]{ nombre, descripcion, razonSocial, nit, mensajeWhatsapp },
+  "config": *[_id == "configuracion"][0]{ nombre, descripcion, razonSocial, nit },
+  "contacto": *[_id == "contacto"][0]{
+    mensajeWhatsapp,
+    norte{ direccion, direccionDetalle, barrio, telefono, correo, horarios[]{ etiqueta, dias, abre, cierra } },
+    chapinero{ direccion, direccionDetalle, barrio, telefono, correo, horarios[]{ etiqueta, dias, abre, cierra } }
+  },
+  "secciones": *[_id == "secciones"][0]{ ..., "fotoLaser": fotoLaser${foto} },
   "inicio": *[_id == "inicio"][0]{
     etiqueta, etiqueta2, titulo, introduccion, resumen, seo,
     "fotos": fotos[]{ titulo, subtitulo, "foto": foto${foto} },
@@ -10,13 +16,13 @@ export const contentQuery = `{
     experiencia{ etiqueta, titulo, introduccion, "fotos": fotos[]${foto} }
   },
   "paginas": *[_type == "pagina" && !(_id in path("drafts.**"))]{
-    clave, etiqueta, titulo, introduccion, seo, mision, vision,
+    clave, etiqueta, titulo, introduccion, seo, mision, vision, cuerpo, nota, puntos,
+    comparacion[]{ aspecto, laser, convencional }, apartados[]{ titulo, texto },
     "foto": foto${foto}, "galeria": galeria[]${foto}
   },
   "sedes": *[_type == "sede"]{
     clave, nombreCorto, nombreGoogle, titular, descripcion, resumen, seo,
-    direccion, direccionDetalle, barrio, direccionCorta, codigoPostal, ubicacion{ lat, lng },
-    telefono, correo, horarios[]{ etiqueta, dias, abre, cierra },
+    direccionCorta, codigoPostal, ubicacion{ lat, lng },
     googlePlaceId, googleCid, calificacion, numeroResenas,
     "foto": foto${foto}, "galeria": galeria[]${foto}
   },

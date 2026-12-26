@@ -12,8 +12,7 @@ import {
   TeamSection,
   FaqSection,
   CtaBand,
-  MapCard,
-} from "@/components/sections";
+  MapCard, header } from "@/components/sections";
 import { JsonLd, RichText, SectionHeader } from "@/components/ui";
 import { Hero } from "@/components/Hero";
 import { graph, webPageSchema } from "@/lib/schema";
@@ -29,7 +28,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function Home() {
-  const { home, sedes, generalFaqs, brand } = await getContent();
+  const { home, sedes, generalFaqs, brand, sections } = await getContent();
   const { experience } = home;
   return (
     <>
@@ -115,7 +114,7 @@ export default async function Home() {
 
       <section className="bg-paper py-24">
         <div className="container-x">
-          <SectionHeader eyebrow="Cómo llegar" title="Encuéntranos en Bogotá." />
+          <SectionHeader {...header(sections.mapas)} />
           <div className="mt-12 grid gap-6 lg:grid-cols-2">
             {sedes.map((s) => (
               <MapCard key={s.id} sede={s} />

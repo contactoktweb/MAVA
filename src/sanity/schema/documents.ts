@@ -1,10 +1,14 @@
+import { sectionKeys, sections, type SectionText } from "../../data/sections";
 import {
+  BlockContentIcon,
   CogIcon,
   CommentIcon,
   DocumentTextIcon,
+  EnvelopeIcon,
   HelpCircleIcon,
   HomeIcon,
   ImagesIcon,
+  PhoneIcon,
   PinIcon,
   SparklesIcon,
   UsersIcon,
@@ -35,18 +39,121 @@ export const configuracion = defineType({
       rows: 4,
       validation: (r) => r.required(),
     }),
+    defineField({ name: "razonSocial", title: "Razón social", type: "string", validation: (r) => r.required() }),
+    defineField({ name: "nit", title: "NIT", type: "string", validation: (r) => r.required() }),
+  ],
+  preview: { prepare: () => ({ title: "Configuración general" }) },
+});
+
+const datosDeSede = () => [
+    defineField({ name: "direccion", title: "Dirección", type: "string", placeholder: "Cra. 45 # 114 – 44, 3er piso", validation: (r) => r.required() }),
+    defineField({ name: "direccionDetalle", title: "Detalle de la dirección", type: "string", placeholder: "Barrio San Patricio, Usaquén", validation: (r) => r.required() }),
+    defineField({ name: "barrio", title: "Zona (texto corto)", description: "Sale en las tarjetas, el menú y el formulario.", type: "string", validation: (r) => r.required() }),
+    defineField({
+      name: "telefono",
+      title: "WhatsApp y teléfono",
+      description: "Celular de 10 dígitos, sin +57. Se usa en todos los botones de WhatsApp de esta sede.",
+      type: "string",
+      validation: (r) =>
+        r.required().custom((v) => (String(v ?? "").replace(/\D/g, "").length === 10 ? true : "Deben ser 10 dígitos, por ejemplo 316 289 8006.")),
+    }),
+    defineField({ name: "correo", title: "Correo", type: "string", validation: (r) => r.required().email() }),
+    defineField({ name: "horarios", title: "Horarios", type: "array", of: [defineArrayMember({ type: "horario" })], validation: (r) => r.required().min(1) }),
+];
+
+export const contacto = defineType({
+  name: "contacto",
+  title: "Contacto",
+  type: "document",
+  icon: PhoneIcon,
+  description: "Lo que cambies aquí se actualiza en toda la web: menú, pie de página, botones de WhatsApp, mapas, formulario, preguntas frecuentes y Google.",
+  groups: [
+    { name: "norte", title: "Sede Norte", default: true },
+    { name: "chapinero", title: "Sede Chapinero" },
+    { name: "whatsapp", title: "Mensaje de WhatsApp" },
+  ],
+  fields: [
+    defineField({ name: "norte", title: "Sede Norte", type: "object", group: "norte", fields: datosDeSede(), validation: (r) => r.required() }),
+    defineField({ name: "chapinero", title: "Sede Chapinero", type: "object", group: "chapinero", fields: datosDeSede(), validation: (r) => r.required() }),
     defineField({
       name: "mensajeWhatsapp",
       title: "Mensaje de WhatsApp",
       description: "Texto que aparece escrito cuando un paciente toca un botón de WhatsApp.",
       type: "text",
-      rows: 2,
+      rows: 3,
+      group: "whatsapp",
       validation: (r) => r.required(),
     }),
-    defineField({ name: "razonSocial", title: "Razón social", type: "string", validation: (r) => r.required() }),
-    defineField({ name: "nit", title: "NIT", type: "string", validation: (r) => r.required() }),
   ],
-  preview: { prepare: () => ({ title: "Configuración general" }) },
+  preview: { prepare: () => ({ title: "Contacto" }) },
+});
+
+export const secciones = defineType({
+  name: "secciones",
+  title: "Textos de las secciones",
+  type: "document",
+  icon: BlockContentIcon,
+  fields: [
+    ...sectionKeys.map((key) => {
+      const t: SectionText = sections[key];
+      return defineField({
+        name: key,
+        title: sections[key].label,
+        type: "object",
+        options: { collapsible: true, collapsed: true },
+        fields: [
+          ...(t.eyebrow ? [defineField({ name: "etiqueta", title: "Texto pequeño", type: "string" })] : []),
+          ...(key === "pie" ? [] : [defineField({ name: "titulo", title: "Título", description: ayudaTitulo, type: "text", rows: 2, validation: (r) => r.required() })]),
+          ...(t.intro ? [defineField({ name: "introduccion", title: "Texto", type: "text", rows: 3 })] : []),
+        ],
+      });
+    }),
+    defineField({ name: "fotoLaser", title: "Foto de la franja negra de láser", description: "Vertical.", type: "foto" }),
+  ],
+  preview: { prepare: () => ({ title: "Textos de las secciones" }) },
+});
+
+const ESTADOS = [
+  { title: "🟢 Nuevo", value: "nuevo" },
+  { title: "Contactado", value: "contactado" },
+  { title: "Cita agendada", value: "agendado" },
+  { title: "Cerrado", value: "cerrado" },
+];
+/** Lo que llenan los pacientes en la web. Se crea desde src/lib/forms.ts; aquí solo se le hace seguimiento. */
+export const formulario = defineType({
+  name: "formulario",
+  title: "Formulario recibido",
+  type: "document",
+  icon: EnvelopeIcon,
+  fieldsets: [
+    { name: "seguimiento", title: "Seguimiento" },
+    { name: "paciente", title: "Datos del paciente", description: "Datos personales: úsalos solo para contactar al paciente (Ley 1581 de 2012)." },
+  ],
+  fields: [
+    defineField({ name: "estado", title: "Estado", type: "string", fieldset: "seguimiento", options: { list: ESTADOS, layout: "radio", direction: "horizontal" }, initialValue: "nuevo", validation: (r) => r.required() }),
+    defineField({ name: "notas", title: "Notas internas", description: "Solo se ven en este panel.", type: "text", rows: 3, fieldset: "seguimiento" }),
+    ...(
+      [
+        ["fecha", "Recibido", "datetime"],
+        ["nombre", "Nombre", "string"],
+        ["telefono", "Celular / WhatsApp", "string"],
+        ["correo", "Correo", "string"],
+        ["servicio", "Tratamiento de interés", "string"],
+        ["horario", "Horario preferido", "string"],
+        ["mensaje", "Mensaje", "text"],
+      ] as const
+    ).map(([name, title, type]) => defineField({ name, title, type, readOnly: true, fieldset: "paciente" })),
+    defineField({ name: "sede", title: "Sede", type: "string", options: { list: SEDES }, readOnly: true, fieldset: "paciente" }),
+    defineField({ name: "autorizoDatos", title: "Autorizó el tratamiento de sus datos", type: "boolean", readOnly: true, fieldset: "paciente" }),
+  ],
+  orderings: [{ title: "Más recientes", name: "fecha", by: [{ field: "fecha", direction: "desc" }] }],
+  preview: {
+    select: { nombre: "nombre", telefono: "telefono", servicio: "servicio", sede: "sede", estado: "estado", fecha: "fecha" },
+    prepare: ({ nombre, telefono, servicio, sede, estado, fecha }) => ({
+      title: `${estado === "nuevo" ? "🟢 " : ""}${nombre ?? "Sin nombre"} · ${telefono ?? ""}`,
+      subtitle: [fecha && new Date(fecha).toLocaleString("es-CO", { dateStyle: "medium", timeStyle: "short", timeZone: "America/Bogota" }), nombreSede(sede), servicio].filter(Boolean).join(" · "),
+    }),
+  },
 });
 
 export const inicio = defineType({
@@ -126,6 +233,8 @@ export const inicio = defineType({
   preview: { prepare: () => ({ title: "Página de inicio" }) },
 });
 
+const LASER = "odontologia-laser";
+const AYUDA_TEXTO = "Deja una línea en blanco entre párrafos, empieza con «- » para hacer viñetas y pon **entre dobles asteriscos** lo que va en negrita.";
 export const pagina = defineType({
   name: "pagina",
   title: "Página",
@@ -135,18 +244,48 @@ export const pagina = defineType({
     defineField({ name: "clave", title: "Dirección en la web", type: "string", readOnly: true, validation: (r) => r.required() }),
     defineField({ name: "etiqueta", title: "Texto pequeño", type: "string", validation: (r) => r.required() }),
     defineField({ name: "titulo", title: "Título", description: `${ayudaTitulo} ${COMODINES}`, type: "text", rows: 2, validation: (r) => r.required() }),
-    defineField({ name: "introduccion", title: "Introducción", type: "text", rows: 4, validation: (r) => r.required() }),
+    defineField({ name: "introduccion", title: "Introducción", type: "text", rows: 4 }),
     defineField({ name: "foto", title: "Foto de fondo", description: "Opcional. Sin foto, el fondo queda negro.", type: "foto" }),
     defineField({ name: "mision", title: "Misión", type: "text", rows: 3, hidden: ({ document }) => document?.clave !== "especialistas" }),
     defineField({ name: "vision", title: "Visión", type: "text", rows: 3, hidden: ({ document }) => document?.clave !== "especialistas" }),
     defineField({
       name: "galeria",
       title: "Galería",
-      description: "Fotos verticales. Se ven de a 3 por fila.",
+      description: "Fotos verticales. En Equipo se ven de a 3 por fila; en Odontología láser se usan las 2 primeras.",
       type: "array",
       of: [defineArrayMember({ type: "foto" })],
       options: { layout: "grid" },
-      hidden: ({ document }) => document?.clave !== "especialistas",
+      hidden: ({ document }) => document?.clave !== "especialistas" && document?.clave !== LASER,
+    }),
+    defineField({ name: "cuerpo", title: "Texto de «Qué es»", description: AYUDA_TEXTO, type: "text", rows: 8, hidden: ({ document }) => document?.clave !== LASER }),
+    defineField({
+      name: "comparacion",
+      title: "Tabla láser y técnica convencional",
+      type: "array",
+      of: [
+        defineArrayMember({
+          name: "comparacionFila",
+          title: "Fila",
+          type: "object",
+          fields: [
+            defineField({ name: "aspecto", title: "Aspecto", type: "string", validation: (r) => r.required() }),
+            defineField({ name: "laser", title: "Con láser", type: "string", validation: (r) => r.required() }),
+            defineField({ name: "convencional", title: "Convencional", type: "string", validation: (r) => r.required() }),
+          ],
+          preview: { select: { title: "aspecto", subtitle: "laser" } },
+        }),
+      ],
+      hidden: ({ document }) => document?.clave !== LASER,
+    }),
+    defineField({ name: "nota", title: "Nota debajo de la tabla", type: "string", hidden: ({ document }) => document?.clave !== LASER }),
+    defineField({ name: "puntos", title: "Viñetas junto al formulario", type: "array", of: [defineArrayMember({ type: "string" })], hidden: ({ document }) => document?.clave !== "contactanos" }),
+    defineField({
+      name: "apartados",
+      title: "Apartados",
+      description: AYUDA_TEXTO,
+      type: "array",
+      of: [defineArrayMember({ type: "bloque" })],
+      hidden: ({ document }) => document?.clave !== "politica-de-privacidad-y-datos",
     }),
     defineField({ name: "seo", title: "Google (SEO)", description: COMODINES, type: "seo", options: { collapsed: false } }),
   ],
@@ -159,28 +298,12 @@ export const sede = defineType({
   type: "document",
   icon: PinIcon,
   groups: [
-    { name: "datos", title: "Datos de contacto", default: true },
-    { name: "textos", title: "Textos y fotos" },
+    { name: "textos", title: "Textos y fotos", default: true },
     { name: "google", title: "Google" },
   ],
   fields: [
     defineField({ name: "clave", title: "Clave", type: "string", hidden: true, readOnly: true }),
-    defineField({ name: "nombreCorto", title: "Nombre", type: "string", group: "datos", validation: (r) => r.required() }),
-    defineField({ name: "direccion", title: "Dirección", type: "string", group: "datos", placeholder: "Cra. 45 # 114 – 44, 3er piso", validation: (r) => r.required() }),
-    defineField({ name: "direccionDetalle", title: "Detalle de la dirección", type: "string", group: "datos", placeholder: "Barrio San Patricio, Usaquén", validation: (r) => r.required() }),
-    defineField({ name: "barrio", title: "Zona (texto corto)", description: "Sale en las tarjetas, el menú y el formulario.", type: "string", group: "datos", validation: (r) => r.required() }),
-    defineField({
-      name: "telefono",
-      title: "WhatsApp y teléfono",
-      description: "Celular de 10 dígitos, sin +57. Se usa en todos los botones de WhatsApp de esta sede.",
-      type: "string",
-      group: "datos",
-      validation: (r) =>
-        r.required().custom((v) => (String(v ?? "").replace(/\D/g, "").length === 10 ? true : "Deben ser 10 dígitos, por ejemplo 316 289 8006.")),
-    }),
-    defineField({ name: "correo", title: "Correo", type: "string", group: "datos", validation: (r) => r.required().email() }),
-    defineField({ name: "horarios", title: "Horarios", type: "array", group: "datos", of: [defineArrayMember({ type: "horario" })], validation: (r) => r.required().min(1) }),
-
+    defineField({ name: "nombreCorto", title: "Nombre", description: "La dirección, el teléfono y los horarios se cambian en «Contacto».", type: "string", group: "textos", validation: (r) => r.required() }),
     defineField({ name: "titular", title: "Título de su página", description: ayudaTitulo, type: "text", rows: 2, group: "textos", validation: (r) => r.required() }),
     defineField({ name: "descripcion", title: "Descripción", type: "text", rows: 5, group: "textos", validation: (r) => r.required() }),
     defineField({ name: "resumen", title: "Frase para «En resumen» del inicio", type: "text", rows: 2, group: "textos", validation: (r) => r.required() }),
@@ -208,7 +331,7 @@ export const sede = defineType({
     defineField({ name: "googlePlaceId", title: "Place ID", description: "Identificador del perfil. Cámbialo solo si el perfil de Google cambia.", type: "string", group: "google", validation: (r) => r.required() }),
     defineField({ name: "googleCid", title: "CID", type: "string", group: "google", validation: (r) => r.required() }),
   ],
-  preview: { select: { title: "nombreCorto", subtitle: "direccion", media: "foto" } },
+  preview: { select: { title: "nombreCorto", subtitle: "resumen", media: "foto" } },
 });
 
 export const servicio = defineType({
@@ -403,4 +526,4 @@ export const preguntaFrecuente = defineType({
   preview: { select: { title: "pregunta", subtitle: "respuesta" } },
 });
 
-export const documents = [configuracion, inicio, pagina, sede, servicio, doctor, caso, resena, preguntaFrecuente];
+export const documents = [formulario, contacto, configuracion, inicio, secciones, pagina, sede, servicio, doctor, caso, resena, preguntaFrecuente];

@@ -2,6 +2,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { createImageUrlBuilder } from "@sanity/image-url";
 import * as local from "@/data/site";
 import { home as localHome, pages as localPages, type HomeContent, type PageContent, type PageKey, type Picture } from "@/data/pages";
+import { laserPhoto, sectionKeys, sections as localSections, type SectionKey, type SectionText } from "@/data/sections";
 import { reviews as localReviews, type Review } from "@/data/reviews";
 import type { Case, Doctor, Faq, FaqAuto, FaqPlace, FaqSource, Sede, SedeId, Service } from "@/data/site";
 import { apiVersion, dataset, projectId } from "@/sanity/env";
@@ -15,6 +16,8 @@ export type SiteContent = {
   brand: { name: string; legalName: string; taxID: string; description: string };
   home: HomeContent;
   pages: Record<PageKey, PageContent>;
+  sections: Record<SectionKey, SectionText>;
+  laserPhoto: Picture;
   sedes: Sede[];
   services: Service[];
   specializedServices: Service[];
@@ -31,7 +34,9 @@ export type SiteContent = {
 };
 
 type Raw = {
-  config: { nombre?: string; descripcion?: string; razonSocial?: string; nit?: string; mensajeWhatsapp?: string } | null;
+  config: { nombre?: string; descripcion?: string; razonSocial?: string; nit?: string } | null;
+  contacto: ({ mensajeWhatsapp?: string } & Partial<Record<SedeId, RawContact | null>>) | null;
+  secciones: ({ fotoLaser?: RawImage } & Partial<Record<SectionKey, { etiqueta?: string; titulo?: string; introduccion?: string } | null>>) | null;
   inicio: RawHome | null;
   paginas: RawPage[];
   sedes: RawSede[];
@@ -57,13 +62,16 @@ type RawHome = {
 };
 type RawPage = {
   clave?: string; etiqueta?: string; titulo?: string; introduccion?: string; seo?: RawSeo; mision?: string; vision?: string;
-  foto?: RawImage; galeria?: RawImage[] | null;
+  foto?: RawImage; galeria?: RawImage[] | null; cuerpo?: string; nota?: string; puntos?: string[] | null;
+  comparacion?: { aspecto?: string; laser?: string; convencional?: string }[] | null; apartados?: RawPair[] | null;
+};
+type RawContact = {
+  direccion?: string; direccionDetalle?: string; barrio?: string; telefono?: string; correo?: string;
+  horarios?: { etiqueta?: string; dias?: string[]; abre?: string; cierra?: string }[] | null;
 };
 type RawSede = {
   clave?: SedeId; nombreCorto?: string; nombreGoogle?: string; titular?: string; descripcion?: string; resumen?: string; seo?: RawSeo;
-  direccion?: string; direccionDetalle?: string; barrio?: string; direccionCorta?: string; codigoPostal?: string;
-  ubicacion?: { lat?: number; lng?: number } | null; telefono?: string; correo?: string;
-  horarios?: { etiqueta?: string; dias?: string[]; abre?: string; cierra?: string }[] | null;
+  direccionCorta?: string; codigoPostal?: string; ubicacion?: { lat?: number; lng?: number } | null;
   googlePlaceId?: string; googleCid?: string; calificacion?: number; numeroResenas?: number;
   foto?: RawImage; galeria?: RawImage[] | null;
 };
@@ -98,10 +106,11 @@ const pairs = (list: RawPair[] | null | undefined) =>
 
 /* ------------------------- Sanity → sitio --------------------------- */
 
-function mapSede(base: Sede, raw: RawSede | undefined, message: string): Sede {
-  const digits = raw?.telefono?.replace(/\D/g, "").slice(-10);
+function mapSede(base: Sede, raw: RawSede | undefined, contact: RawContact | null | undefined, message: string): Sede {
+  const c = contact ?? {};
+  const digits = c.telefono?.replace(/\D/g, "").slice(-10);
   const photo = picture(raw?.foto);
-  const hours = (raw?.horarios ?? []).filter((h) => h.etiqueta && h.abre && h.cierra);
+  const hours = (c.horarios ?? []).filter((h) => h.etiqueta && h.abre && h.cierra);
   const r = raw ?? {};
   return {
     ...base,
@@ -112,9 +121,9 @@ function mapSede(base: Sede, raw: RawSede | undefined, message: string): Sede {
     heroTitle: r.titular || base.heroTitle,
     address: {
       ...base.address,
-      display: r.direccion || base.address.display,
-      detail: r.direccionDetalle || base.address.detail,
-      neighborhood: r.barrio || base.address.neighborhood,
+      display: c.direccion || base.address.display,
+      detail: c.direccionDetalle || base.address.detail,
+      neighborhood: c.barrio || base.address.neighborhood,
       street: r.direccionCorta || base.address.street,
       postalCode: r.codigoPostal || base.address.postalCode,
     },
@@ -123,7 +132,7 @@ function mapSede(base: Sede, raw: RawSede | undefined, message: string): Sede {
       digits?.length === 10
         ? { display: `${digits.slice(0, 3)} ${digits.slice(3, 6)} ${digits.slice(6)}`, e164: `+57${digits}`, whatsapp: `57${digits}`, message }
         : { ...base.phone, message },
-    email: r.correo || base.email,
+    email: c.correo || base.email,
     hours: hours.length ? hours.map((h) => ({ label: h.etiqueta!, days: h.dias ?? [], opens: h.abre!, closes: h.cierra! })) : base.hours,
     placeId: r.googlePlaceId || base.placeId,
     cid: r.googleCid || base.cid,
@@ -216,17 +225,35 @@ function mapPages(raws: RawPage[]): Record<PageKey, PageContent> {
           ...base,
           eyebrow: raw.etiqueta || base.eyebrow,
           title: raw.titulo || base.title,
-          intro: raw.introduccion || base.intro,
+          intro: raw.introduccion ?? "",
           image: picture(raw.foto),
           seoTitle: raw.seo?.titulo || base.seoTitle,
           seoDescription: raw.seo?.descripcion || base.seoDescription,
           mission: raw.mision || base.mission,
           vision: raw.vision || base.vision,
           gallery: base.gallery && gallery,
+          body: raw.cuerpo || base.body,
+          note: raw.nota ?? base.note,
+          bullets: raw.puntos?.length ? raw.puntos : base.bullets,
+          comparison: raw.comparacion?.length
+            ? raw.comparacion.map((c) => ({ aspect: c.aspecto ?? "", laser: c.laser ?? "", conventional: c.convencional ?? "" }))
+            : base.comparison,
+          parts: raw.apartados?.length ? pairs(raw.apartados) : base.parts,
         },
       ];
     }),
   ) as Record<PageKey, PageContent>;
+}
+
+function mapSections(raw: Raw["secciones"]): Record<SectionKey, SectionText> {
+  return Object.fromEntries(
+    sectionKeys.map((key) => {
+      const base: SectionText = localSections[key];
+      const r = raw?.[key];
+      // Con el panel cargado, dejar vacío un texto opcional lo quita de la web.
+      return [key, r ? { eyebrow: r.etiqueta, title: r.titulo || base.title, intro: r.introduccion } : { eyebrow: base.eyebrow, title: base.title, intro: base.intro }];
+    }),
+  ) as Record<SectionKey, SectionText>;
 }
 
 /** Reemplaza los comodines ({calificacion}, {telefonoNorte}…) en todos los textos de un objeto. */
@@ -240,8 +267,8 @@ function fill<T>(value: T, vars: Record<string, string>): T {
 export function buildContent(raw: Raw | null): SiteContent {
   // Sin el documento "configuracion" el panel aún no se ha cargado: se usa el contenido local.
   const data = raw?.config ? raw : null;
-  const message = data?.config?.mensajeWhatsapp || local.brand.whatsappMessage;
-  const sedes = local.sedes.map((s) => mapSede(s, data?.sedes.find((r) => r.clave === s.id), message));
+  const message = data?.contacto?.mensajeWhatsapp || local.brand.whatsappMessage;
+  const sedes = local.sedes.map((s) => mapSede(s, data?.sedes.find((r) => r.clave === s.id), data?.contacto?.[s.id], message));
   const faqs = data ? data.preguntas.filter((f) => f.pregunta).map(mapFaq) : local.faqs;
 
   const totalReviews = sedes.reduce((n, s) => n + s.rating.count, 0);
@@ -265,6 +292,8 @@ export function buildContent(raw: Raw | null): SiteContent {
     },
     home: fill(mapHome(data?.inicio ?? null), vars),
     pages: fill(mapPages(data?.paginas ?? []), vars),
+    sections: fill(mapSections(data?.secciones ?? null), vars),
+    laserPhoto: picture(data?.secciones?.fotoLaser) ?? laserPhoto,
     sedes,
     services,
     specializedServices: services.filter((s) => s.category === "especializada"),

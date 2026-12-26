@@ -101,6 +101,34 @@ export function RichText({ text, emClassName = "italic" }: { text: string; emCla
 }
 
 
+const withBold = (line: string) => line.split(/\*\*([^*]+)\*\*/).map((part, i) => (i % 2 ? <strong key={i}>{part}</strong> : part));
+
+/** Texto largo sencillo: párrafos separados por una línea en blanco, viñetas con "- " y **negrita**. */
+export function Markup({ text }: { text: string }) {
+  return text
+    .split(/\n\s*\n/)
+    .filter((b) => b.trim())
+    .map((block, i) => {
+      const lines = block.trim().split("\n");
+      return lines.every((l) => l.startsWith("- ")) ? (
+        <ul key={i}>
+          {lines.map((l, j) => (
+            <li key={j}>{withBold(l.slice(2))}</li>
+          ))}
+        </ul>
+      ) : (
+        <p key={i}>
+          {lines.map((l, j) => (
+            <Fragment key={j}>
+              {j > 0 && <br />}
+              {withBold(l)}
+            </Fragment>
+          ))}
+        </p>
+      );
+    });
+}
+
 export function Stars({ value = 5, className = "" }: { value?: number; className?: string }) {
   return (
     <span className={`inline-flex gap-0.5 text-amber-400 ${className}`} aria-label={`${value} de 5 estrellas`}>

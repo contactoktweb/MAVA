@@ -1,13 +1,13 @@
 import { getContent } from "@/lib/content";
 import { pageMetadata } from "@/lib/metadata";
-import { SedesSection, ComparisonTable, CtaBand, PageHero, MapCard } from "@/components/sections";
+import { SedesSection, ComparisonTable, CtaBand, PageHero, MapCard, header } from "@/components/sections";
 import { JsonLd, SectionHeader, RichText } from "@/components/ui";
 import { graph, webPageSchema } from "@/lib/schema";
 
 export const generateMetadata = () => pageMetadata("sedes");
 
 export default async function SedesPage() {
-  const { pages, sedes } = await getContent();
+  const { pages, sedes, sections } = await getContent();
   const page = pages.sedes;
   return (
     <>
@@ -24,7 +24,7 @@ export default async function SedesPage() {
       <ComparisonTable />
       <section className="bg-paper py-24">
         <div className="container-x">
-          <SectionHeader eyebrow="Ubicación" title="Cómo llegar a cada sede." />
+          <SectionHeader {...header(sections.sedesMapas)} />
           <div className="mt-12 grid gap-6 lg:grid-cols-2">
             {sedes.map((s) => (
               <MapCard key={s.id} sede={s} />

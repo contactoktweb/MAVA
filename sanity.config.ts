@@ -6,8 +6,10 @@ import { documents } from "./src/sanity/schema/documents";
 import { objects } from "./src/sanity/schema/objects";
 import { structure } from "./src/sanity/structure";
 
+/** Los formularios los crea la web: en el panel solo se les hace seguimiento o se eliminan. */
+const ACCIONES_FORMULARIO = new Set(["publish", "discardChanges", "delete"]);
 /** Documentos que existen una sola vez: no se crean, duplican ni eliminan desde el panel. */
-const FIJOS = new Set(["configuracion", "inicio", "pagina", "sede"]);
+const FIJOS = new Set(["contacto", "configuracion", "inicio", "secciones", "pagina", "sede"]);
 const ACCIONES_FIJOS = new Set(["publish", "discardChanges", "restore"]);
 
 export default defineConfig({
@@ -19,10 +21,13 @@ export default defineConfig({
   plugins: [structureTool({ title: "Contenido", structure }), esESLocale()],
   schema: {
     types: [...objects, ...documents],
-    templates: (prev) => prev.filter((t) => !FIJOS.has(t.schemaType)),
+    templates: (prev) => prev.filter((t) => !FIJOS.has(t.schemaType) && t.schemaType !== "formulario"),
   },
   document: {
-    actions: (prev, { schemaType }) => (FIJOS.has(schemaType) ? prev.filter((a) => a.action && ACCIONES_FIJOS.has(a.action)) : prev),
+    actions: (prev, { schemaType }) => {
+      const permitidas = schemaType === "formulario" ? ACCIONES_FORMULARIO : FIJOS.has(schemaType) ? ACCIONES_FIJOS : null;
+      return permitidas ? prev.filter((a) => a.action && permitidas.has(a.action)) : prev;
+    },
   },
   releases: { enabled: false },
 });

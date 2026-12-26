@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useState, type FormEvent } from "react";
+import { startTransition, useActionState, useState, type FormEvent } from "react";
 import { sendContact, type ContactState } from "@/app/(site)/contactanos/actions";
 import { IconWhatsApp, IconArrow, IconCheck } from "./ui";
 
@@ -17,14 +17,16 @@ const label = "mb-2 block text-xs font-medium uppercase tracking-[0.16em] text-g
 export function ContactForm({
   sedes,
   services,
-  emailEnabled,
+  saveEnabled,
 }: {
   sedes: SedeOption[];
   services: ServiceOption[];
-  emailEnabled: boolean;
+  /** true: se guarda en el panel /admin. false: abre WhatsApp con los datos. */
+  saveEnabled: boolean;
 }) {
   const [state, formAction, pending] = useActionState<ContactState, FormData>(sendContact, { status: "idle" });
   const [sede, setSede] = useState<SedeOption["id"]>("norte");
+  const [waHref, setWaHref] = useState("");
   const current = sedes.find((s) => s.id === sede)!;
   const available = services.filter((s) => !s.laser || current.laser);
   const errors = state.status === "error" ? state.fields ?? {} : {};
@@ -45,9 +47,16 @@ export function ContactForm({
   }
 
   function onSubmit(e: FormEvent<HTMLFormElement>) {
-    if (emailEnabled) return; // lo envía la acción del servidor
     e.preventDefault();
-    window.open(whatsappHref(e.currentTarget), "_blank", "noopener");
+    const form = e.currentTarget;
+    const href = whatsappHref(form);
+    setWaHref(href);
+    if (!saveEnabled) {
+      window.open(href, "_blank", "noopener");
+      return;
+    }
+    // Se llama a mano (y no con <form action>) para que React no borre lo escrito si algo falla.
+    startTransition(() => formAction(new FormData(form)));
   }
 
   if (state.status === "ok") {
@@ -60,7 +69,7 @@ export function ContactForm({
         <p className="mt-4 max-w-md text-paper/70">
           Te contactaremos pronto desde {current.name} para confirmar tu valoración. Si prefieres, también puedes escribirnos por WhatsApp.
         </p>
-        <a href={`https://wa.me/${current.whatsapp}`} target="_blank" rel="noopener" className="btn-light mt-8">
+        <a href={waHref || `https://wa.me/${current.whatsapp}`} target="_blank" rel="noopener" className="btn-light mt-8">
           <IconWhatsApp /> Escribir por WhatsApp
         </a>
       </div>
@@ -68,7 +77,7 @@ export function ContactForm({
   }
 
   return (
-    <form action={formAction} onSubmit={onSubmit} noValidate={false} className="relative rounded-[28px] bg-bone p-6 sm:p-10">
+    <form onSubmit={onSubmit} className="relative rounded-[28px] bg-bone p-6 sm:p-10">
       {/* Sede */}
       <fieldset>
         <legend className={label}>¿En qué sede quieres tu cita? *</legend>
@@ -171,18 +180,23 @@ export function ContactForm({
       {state.status === "error" && (
         <p role="alert" className="mt-6 rounded-2xl bg-red-50 px-4 py-3 text-sm text-red-800">
           {state.message}
+          {!state.fields && waHref && (
+            <a href={waHref} target="_blank" rel="noopener" className="ml-1 font-medium underline underline-offset-4">
+              Enviar por WhatsApp
+            </a>
+          )}
         </p>
       )}
 
       <div className="mt-8 flex flex-wrap items-center gap-4">
         <button type="submit" disabled={pending} className="btn-dark group !py-3 !pl-6 !pr-3 disabled:opacity-60">
-          {emailEnabled ? (pending ? "Enviando…" : "Enviar solicitud") : <><IconWhatsApp /> Enviar por WhatsApp</>}
+          {saveEnabled ? (pending ? "Enviando…" : "Enviar solicitud") : <><IconWhatsApp /> Enviar por WhatsApp</>}
           <span className="ml-1 flex h-8 w-8 items-center justify-center rounded-full bg-paper text-ink transition-transform group-hover:translate-x-0.5">
             <IconArrow width={15} height={15} />
           </span>
         </button>
         <p className="text-xs text-stone">
-          {emailEnabled ? "Te respondemos en horario de atención." : `Se abrirá WhatsApp de ${current.name} con tus datos listos para enviar.`}
+          {saveEnabled ? "Te respondemos en horario de atención." : `Se abrirá WhatsApp de ${current.name} con tus datos listos para enviar.`}
         </p>
       </div>
     </form>

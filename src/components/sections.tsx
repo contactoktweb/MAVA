@@ -3,11 +3,13 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { whatsappLink, mapsLink, mapsEmbed, googleReviewsLink, formatRating, type Faq, type Sede, type SedeId, type Service } from "@/data/site";
 import type { Review } from "@/data/reviews";
+import type { SectionText } from "@/data/sections";
 import { getContent } from "@/lib/content";
 import { BeforeAfter } from "./BeforeAfter";
 import {
   SectionHeader,
   Eyebrow,
+  RichText,
   LaserBadge,
   TextLink,
   Stars,
@@ -89,6 +91,15 @@ export function Breadcrumbs({ items }: { items: { name: string; path: string }[]
   );
 }
 
+/** Si algún tratamiento general está en una sola sede, el encabezado no debe decir "en ambas". */
+export const generalHeader = (t: SectionText, services: Service[], sedes: Sede[]) =>
+  services.every((s) => s.sedes.length === sedes.length)
+    ? header(t)
+    : { eyebrow: "Odontología general y especializada", title: "Tratamientos generales y especializados.", intro: "Cada tarjeta indica en qué sede se ofrece." };
+
+/** Texto editable de una sección → propiedades de SectionHeader. */
+export const header = (t: SectionText) => ({ eyebrow: t.eyebrow, title: <RichText text={t.title} />, intro: t.intro });
+
 /* ---------------------------- CTA band ---------------------------- */
 
 export async function CtaButtons({ sede, tone = "light" }: { sede?: Sede; tone?: "light" | "dark" }) {
@@ -112,17 +123,17 @@ export async function CtaButtons({ sede, tone = "light" }: { sede?: Sede; tone?:
   );
 }
 
-export function CtaBand({ sede, title, text }: { sede?: Sede; title?: string; text?: string }) {
+export async function CtaBand({ sede, title, text }: { sede?: Sede; title?: string; text?: string }) {
+  const t = (await getContent()).sections.llamado;
   return (
     <section className="relative overflow-hidden bg-ink text-paper">
       <div className="laser-line-glow" aria-hidden />
       <div className="container-x grid items-end gap-10 py-24 lg:grid-cols-[1.4fr_1fr]">
         <div>
-          <Eyebrow tone="light">Solicita tu valoración</Eyebrow>
-          <h2 className="mt-6 text-4xl leading-[1.05] sm:text-6xl">{title ?? "Tu nueva sonrisa empieza con una conversación."}</h2>
+          <Eyebrow tone="light">{t.eyebrow}</Eyebrow>
+          <h2 className="mt-6 text-4xl leading-[1.05] sm:text-6xl">{title ?? <RichText text={t.title} />}</h2>
           <p className="mt-6 max-w-xl text-lg text-paper/70">
-            {text ??
-              "Escríbenos por WhatsApp y uno de nuestros especialistas te responderá para agendar tu valoración en la sede que prefieras."}
+            {text ?? t.intro}
           </p>
         </div>
         <div className="lg:justify-self-end">
@@ -207,20 +218,12 @@ export async function SedeCard({ sede, priority = false }: { sede: Sede; priorit
 }
 
 export async function SedesSection({ heading = true }: { heading?: boolean }) {
-  const { sedes } = await getContent();
+  const { sedes, sections } = await getContent();
   return (
     <section id="sedes" className="bg-paper py-24 sm:py-32">
       <div className="container-x">
         {heading && (
-          <SectionHeader
-            eyebrow="Dos sedes en Bogotá"
-            title={
-              <>
-                Elige la sede que <em className="italic">te queda mejor</em>.
-              </>
-            }
-            intro="Ambas ofrecen odontología general y especializada. La Sede Norte suma tecnología láser Fotona y escáner intraoral 3D para tratamientos exclusivos."
-          />
+          <SectionHeader {...header(sections.sedes)} />
         )}
         <div className="mt-14 grid gap-6 lg:grid-cols-2">
           {sedes.map((s, i) => (
@@ -235,15 +238,11 @@ export async function SedesSection({ heading = true }: { heading?: boolean }) {
 /* ------------------------ Tabla comparativa ----------------------- */
 
 export async function ComparisonTable() {
-  const { sedes, specializedServices, laserServices } = await getContent();
+  const { sedes, sections, specializedServices, laserServices } = await getContent();
   return (
     <section id="comparativa" className="bg-bone py-24 sm:py-32">
       <div className="container-x">
-        <SectionHeader
-          eyebrow="Servicios por sede"
-          title="¿Qué tratamiento encuentro en cada sede?"
-          intro="Odontología general y especializada en ambas sedes. Los tratamientos con láser y el escáner dental son exclusivos de la Sede Norte."
-        />
+        <SectionHeader {...header(sections.comparativa)} />
         <div className="relative mt-12 overflow-x-auto rounded-3xl border border-ink/10 bg-paper">
           <table className="w-full text-left text-sm">
             <caption className="sr-only">Comparativa de servicios entre MAVA Sede Norte y Sede Chapinero</caption>
@@ -316,7 +315,7 @@ function ComparisonGroup({ label, rows, sedes }: { label: string; rows: Service[
 /* ------------------------------ Láser ------------------------------ */
 
 export async function LaserSection() {
-  const { sedes, laserServices } = await getContent();
+  const { sedes, sections, laserServices, laserPhoto } = await getContent();
   return (
     <section id="laser" className="relative overflow-hidden bg-ink py-24 text-paper sm:py-32">
       <div
@@ -327,17 +326,18 @@ export async function LaserSection() {
         <div className="relative">
           <div className="relative aspect-[4/5] overflow-hidden rounded-[28px]">
             <Image
-              src="/images/equipo-laser-fotona-sede-norte.webp"
-              alt="Equipo de láser dental Fotona en MAVA Sede Norte"
+              src={laserPhoto.src}
+              alt={laserPhoto.alt}
+              style={{ objectPosition: laserPhoto.pos }}
               fill
               sizes="(min-width: 1024px) 40vw, 100vw"
               className="object-cover"
             />
           </div>
           <div className="absolute -bottom-6 left-6 right-6 rounded-2xl border border-paper/10 bg-ink-2/90 p-5 backdrop-blur sm:left-auto sm:w-72">
-            <p className="eyebrow text-laser">Tecnología Fotona</p>
+            <p className="eyebrow text-laser">{sections.laserTarjeta.title}</p>
             <p className="mt-2 text-sm text-paper/70">
-              Láser de precisión para tratamientos mínimamente invasivos y con una recuperación más cómoda.
+              {sections.laserTarjeta.intro}
             </p>
           </div>
         </div>
@@ -345,10 +345,10 @@ export async function LaserSection() {
         <div>
           <LaserBadge />
           <h2 className="mt-6 text-4xl leading-[1.05] sm:text-6xl">
-            Odontología láser, <em className="italic text-paper/80">solo en Sede Norte</em>.
+            <RichText text={sections.laser.title} emClassName="italic text-paper/80" />
           </h2>
           <p className="mt-6 text-lg leading-relaxed text-paper/70">
-            La tecnología que nos diferencia. Tratamientos más precisos, con menos ruido, menos vibración y, en muchos casos, menos anestesia.
+            {sections.laser.intro}
           </p>
           <ul className="mt-10 divide-y divide-paper/10 border-y border-paper/10">
             {laserServices.map((sv) => (
@@ -410,17 +410,13 @@ export async function ServiceCard({ service }: { service: Service }) {
   );
 }
 
-export async function ServicesSection({ title, intro, eyebrow }: { title?: ReactNode; intro?: string; eyebrow?: string }) {
-  const { specializedServices: list } = await getContent();
+export async function ServicesSection() {
+  const { specializedServices: list, sections, sedes } = await getContent();
   return (
     <section id="servicios" className="bg-paper py-24 sm:py-32">
       <div className="container-x">
         <div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
-          <SectionHeader
-            eyebrow={eyebrow ?? "Odontología general y especializada"}
-            title={title ?? "Tratamientos disponibles en ambas sedes."}
-            intro={intro ?? "Disponibles en Sede Norte y Sede Chapinero."}
-          />
+          <SectionHeader {...generalHeader(sections.serviciosInicio, list, sedes)} />
           <TextLink href="/servicios">Todos los servicios</TextLink>
         </div>
         <div className="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -434,13 +430,14 @@ export async function ServicesSection({ title, intro, eyebrow }: { title?: React
   );
 }
 
-export function ValoracionCard() {
+export async function ValoracionCard() {
+  const t = (await getContent()).sections.valoracion;
   return (
     <div className="relative flex flex-col justify-between overflow-hidden rounded-3xl bg-ink p-8 text-paper">
       <div aria-hidden className="pointer-events-none absolute -right-24 -top-24 h-64 w-64 rounded-full bg-laser/10 blur-3xl" />
       <div className="relative">
-        <p className="eyebrow text-paper/50">¿No sabes qué necesitas?</p>
-        <p className="mt-5 font-display text-3xl leading-tight">Empieza con una valoración. Te proponemos el plan ideal para tu caso.</p>
+        <p className="eyebrow text-paper/50">{t.eyebrow}</p>
+        <p className="mt-5 font-display text-3xl leading-tight"><RichText text={t.title} /></p>
       </div>
       <div className="relative mt-10">
         <CtaButtons tone="light" />
@@ -452,14 +449,14 @@ export function ValoracionCard() {
 /* ------------------------------ Casos ------------------------------ */
 
 export async function CasesSection({ slugs, title }: { slugs?: string[]; title?: string }) {
-  const { cases: allCases } = await getContent();
+  const { cases: allCases, sections } = await getContent();
   const list = slugs ? allCases.filter((c) => slugs.includes(c.slug)) : allCases.slice(0, 4);
   if (!list.length) return null;
   return (
     <section id="casos" className="bg-paper py-24 sm:py-32">
       <div className="container-x">
         <div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
-          <SectionHeader eyebrow="Casos reales" title={title ?? "Cambios de nuestros pacientes."} intro="Resultados de pacientes MAVA. Cada caso es único y requiere valoración." />
+          <SectionHeader {...header(sections.casos)} {...(title && { title })} />
           <TextLink href="/casos-de-exito">Ver todos los casos</TextLink>
         </div>
         <div className={`mt-14 grid gap-10 ${list.length > 1 ? "md:grid-cols-2" : "max-w-3xl"}`}>
@@ -556,7 +553,7 @@ function ReviewMarquee({ items, reverse = false, className = "" }: { items: Revi
 }
 
 export async function ReviewsSection({ sede, limit = 16, showAllLink = true }: { sede?: SedeId; limit?: number; showAllLink?: boolean }) {
-  const { reviews, sedes } = await getContent();
+  const { reviews, sedes, sections } = await getContent();
   const list = reviews.filter((r) => (!sede || r.sede === sede) && r.text.length > 70).slice(0, limit);
   if (!list.length) return null;
   const rowA = list.filter((_, i) => i % 2 === 0);
@@ -565,10 +562,7 @@ export async function ReviewsSection({ sede, limit = 16, showAllLink = true }: {
     <section id="resenas" className="group/reviews bg-bone py-24 sm:py-32">
       <div className="container-x">
         <div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
-          <SectionHeader
-            eyebrow="Reseñas verificadas en Google"
-            title={<>Lo que dicen <em className="italic">nuestros pacientes</em>.</>}
-          />
+          <SectionHeader {...header(sections.resenas)} />
           <RatingSummary />
         </div>
       </div>
@@ -609,16 +603,12 @@ export async function ReviewsSection({ sede, limit = 16, showAllLink = true }: {
 /* ------------------------------ Equipo ----------------------------- */
 
 export async function TeamSection() {
-  const { doctors } = await getContent();
+  const { doctors, sections } = await getContent();
   return (
     <section id="equipo" className="bg-paper py-24 sm:py-32">
       <div className="container-x">
         <div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
-          <SectionHeader
-            eyebrow="Nuestro equipo"
-            title="Especialistas con calidad humana."
-            intro="Más de 15 años de trayectoria clínica en Bogotá, actualización constante y un trato cercano que nuestros pacientes mencionan una y otra vez."
-          />
+          <SectionHeader {...header(sections.equipo)} />
           <TextLink href="/especialistas">Conoce al equipo</TextLink>
         </div>
         <ul className="mt-14 grid gap-6 sm:grid-cols-3">
@@ -643,11 +633,12 @@ export async function TeamSection() {
 
 /* ------------------------------- FAQ ------------------------------- */
 
-export function FaqSection({ faqs, title, intro, tone = "light", id = "preguntas", withSchema = true }: { faqs: Faq[]; title?: string; intro?: string; tone?: "light" | "bone"; id?: string; withSchema?: boolean }) {
+export async function FaqSection({ faqs, title, intro, tone = "light", id = "preguntas", withSchema = true }: { faqs: Faq[]; title?: string; intro?: string; tone?: "light" | "bone"; id?: string; withSchema?: boolean }) {
+  const t = header((await getContent()).sections.preguntas);
   return (
     <section id={id} className={`${tone === "bone" ? "bg-bone" : "bg-paper"} py-24 sm:py-32`}>
       <div className="container-x grid gap-12 lg:grid-cols-[1fr_1.5fr]">
-        <SectionHeader eyebrow="Preguntas frecuentes" title={title ?? "Respuestas claras, antes de tu cita."} intro={intro} />
+        <SectionHeader {...t} {...(title && { title })} {...(intro && { intro })} />
         <div className="divide-y divide-ink/10 border-y border-ink/10">
           {faqs.map((f) => (
             <details key={f.q} className="group py-6 [&_summary::-webkit-details-marker]:hidden">

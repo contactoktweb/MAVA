@@ -1,15 +1,16 @@
 import { getContent } from "@/lib/content";
+import { formsEnabled } from "@/lib/forms";
 import { pageMetadata } from "@/lib/metadata";
 import { whatsappLink } from "@/data/site";
 import { ContactForm } from "@/components/ContactForm";
-import { PageHero, MapCard, CtaBand } from "@/components/sections";
+import { PageHero, MapCard, CtaBand, header } from "@/components/sections";
 import { JsonLd, IconWhatsApp, IconMail, IconClock, IconPin, LaserBadge, SectionHeader, RichText } from "@/components/ui";
 import { graph, webPageSchema } from "@/lib/schema";
 
 export const generateMetadata = () => pageMetadata("contactanos");
 
 export default async function ContactPage() {
-  const { pages, sedes, services } = await getContent();
+  const { pages, sedes, services, sections } = await getContent();
   const page = pages.contactanos;
   return (
     <>
@@ -25,19 +26,15 @@ export default async function ContactPage() {
       <section id="formulario" className="bg-paper pt-24">
         <div className="container-x grid gap-12 lg:grid-cols-[0.8fr_1.2fr]">
           <div>
-            <SectionHeader
-              eyebrow="Formulario de contacto"
-              title="Solicita tu valoración."
-              intro="Completa el formulario y elige la sede. Si buscas blanqueamiento láser, retiro de carillas o caries con láser, elige Sede Norte."
-            />
+            <SectionHeader {...header(sections.formulario)} />
             <ul className="mt-10 space-y-4 text-sm text-graphite">
-              <li className="flex gap-3"><span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-ink" />Respuesta en horario de atención, de lunes a sábado.</li>
-              <li className="flex gap-3"><span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-ink" />Tus datos se tratan según la Ley 1581 de 2012.</li>
-              <li className="flex gap-3"><span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-ink" />¿Prefieres hablar ya? Usa el botón de WhatsApp de cada sede.</li>
+              {page.bullets?.map((b) => (
+                <li key={b} className="flex gap-3"><span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-ink" />{b}</li>
+              ))}
             </ul>
           </div>
           <ContactForm
-            emailEnabled={Boolean(process.env.RESEND_API_KEY && process.env.CONTACT_FROM_EMAIL)}
+            saveEnabled={formsEnabled()}
             sedes={sedes.map((s) => ({
               id: s.id,
               name: s.shortName,

@@ -16,7 +16,8 @@ export type PageKey =
   | "casos-de-exito"
   | "resenas"
   | "preguntas-frecuentes"
-  | "contactanos";
+  | "contactanos"
+  | "politica-de-privacidad-y-datos";
 
 export type PageContent = {
   eyebrow: string;
@@ -25,10 +26,19 @@ export type PageContent = {
   image?: Picture;
   seoTitle: string;
   seoDescription: string;
+  /** "especialistas": 3 por fila. "odontologia-laser": dos fotos junto a "Qué es". */
+  gallery?: Picture[];
   /** Solo en "especialistas". */
   mission?: string;
   vision?: string;
-  gallery?: Picture[];
+  /** Solo en "odontologia-laser". `body` admite **negrita** y viñetas "- ". */
+  body?: string;
+  comparison?: { aspect: string; laser: string; conventional: string }[];
+  note?: string;
+  /** Solo en "contactanos": viñetas junto al formulario. */
+  bullets?: string[];
+  /** Solo en la política de privacidad. */
+  parts?: { title: string; text: string }[];
 };
 
 export type HomeContent = {
@@ -110,6 +120,19 @@ export const pages: Record<PageKey, PageContent> = {
     seoTitle: "Odontología láser en Bogotá con tecnología Fotona",
     seoDescription:
       "Odontología láser en Bogotá con tecnología Fotona: blanqueamiento láser, retiro de carillas, retiro de caries y cirugías con láser, más escáner intraoral 3D. Exclusivo en MAVA Sede Norte, Usaquén.",
+    gallery: [
+      { src: "/images/equipo-laser-fotona-sede-norte.webp", alt: "Equipo láser Fotona" },
+      { src: "/images/odontologia-laser-dra-natalia.webp", alt: "Procedimiento con láser dental en MAVA" },
+    ],
+    body: "La odontología láser utiliza energía de luz concentrada para trabajar sobre el diente, la encía o el hueso de forma selectiva. El resultado: procedimientos **mínimamente invasivos**, con menos vibración, menos sangrado y, en muchos casos, menos anestesia.\n\nEn MAVA trabajamos con **láser de erbio Fotona (Er:YAG)** para caries, retiro de carillas, blanqueamiento y tejidos blandos, y con **Láser Therapy (fotobiomodulación)** para favorecer la cicatrización, disminuir la inflamación y aliviar el dolor. Ambas tecnologías están en nuestra **Sede Norte**, en Usaquén.",
+    comparison: [
+      { aspect: "Ruido y vibración", laser: "Mínimos", conventional: "Fresa rotatoria" },
+      { aspect: "Anestesia", laser: "En muchos casos, menor", conventional: "Habitual" },
+      { aspect: "Sangrado en tejidos blandos", laser: "Menor (el láser coagula)", conventional: "Mayor" },
+      { aspect: "Conservación del diente", laser: "Selectivo", conventional: "Depende del caso" },
+      { aspect: "Recuperación", laser: "Generalmente más cómoda", conventional: "Estándar" },
+    ],
+    note: "Información general. La indicación de cada técnica se define en la valoración clínica.",
   },
   especialistas: {
     eyebrow: "Quiénes somos",
@@ -161,6 +184,52 @@ export const pages: Record<PageKey, PageContent> = {
     seoTitle: "Contacto y citas: agenda tu valoración",
     seoDescription:
       "Contacta a MAVA Tecnología Dental en Bogotá. Sede Norte: {telefonoNorte}, {direccionNorte}. Sede Chapinero: {telefonoChapinero}, {direccionChapinero}. Agenda tu valoración por WhatsApp.",
+    bullets: [
+      "Respuesta en horario de atención, de lunes a sábado.",
+      "Tus datos se tratan según la Ley 1581 de 2012.",
+      "¿Prefieres hablar ya? Usa el botón de WhatsApp de cada sede.",
+    ],
+  },
+  "politica-de-privacidad-y-datos": {
+    eyebrow: "Legal",
+    title: "Política de privacidad y datos",
+    intro: "",
+    seoTitle: "Política de privacidad y tratamiento de datos",
+    seoDescription: "Política de tratamiento de datos personales de MAVA ODONTOLOGIA SAS conforme a la Ley 1581 de 2012.",
+    parts: [
+      {
+        title: "Identificación del responsable del tratamiento",
+        text: "Dando cumplimiento a lo dispuesto en la Ley Estatutaria 1581 de 2012 y sus decretos reglamentarios, se informa que el responsable del tratamiento de los datos personales es:\n\n- Razón social: MAVA ODONTOLOGIA SAS\n- NIT: 901686393-1\n- Domicilio: Bogotá D.C.\n- Dirección física: Av. 45 No. 114-44 P 3\n- Teléfonos: 3107696636 / 3175051784\n- Correo electrónico para protección de datos: mavaips116@gmail.com",
+      },
+      {
+        title: "Marco legal y objetivo",
+        text: "La presente política se elabora en cumplimiento de los artículos 15 y 20 de la Constitución Política de Colombia, la Ley 1581 de 2012, el Decreto 1377 de 2013 y la Circular Externa 002 de 2015 de la Superintendencia de Industria y Comercio.\n\nSu objetivo es garantizar el derecho constitucional que tienen todas las personas (pacientes, empleados, proveedores) a conocer, actualizar y rectificar la información que se haya recogido sobre ellas en las bases de datos o archivos de MAVA ODONTOLOGIA SAS.",
+      },
+      {
+        title: "Definiciones clave",
+        text: "- **Dato sensible:** aquel que afecta la intimidad del Titular o cuyo uso indebido puede generar discriminación. En el contexto de esta clínica, se consideran sensibles: datos sobre la salud oral y general, historia clínica, radiografías, fotografías intraorales y datos biométricos.\n- **Titular:** persona natural cuyos datos personales sean objeto de tratamiento.\n- **Tratamiento:** cualquier operación sobre datos personales, tales como la recolección, almacenamiento, uso, circulación o supresión.",
+      },
+      {
+        title: "Finalidad del tratamiento de datos",
+        text: "MAVA ODONTOLOGIA SAS, en desarrollo de su actividad económica principal (actividades de la práctica odontológica), recolectará, almacenará y usará los datos personales para:\n\n- **Asistencial:** apertura, gestión y custodia de la historia clínica odontológica, planes de tratamiento, evolución médica y remisión a especialistas.\n- **Administrativa:** agendamiento y confirmación de citas, contacto telefónico o vía WhatsApp, facturación electrónica y gestión de cartera.\n- **Cumplimiento legal:** reportes obligatorios a la Secretaría de Salud (RIPS), a la DIAN y entes de control.\n- **Seguridad:** control de acceso a las instalaciones y videovigilancia (si aplica).",
+      },
+      {
+        title: "Tratamiento de datos sensibles (salud)",
+        text: "Se informa al Titular que, dada la naturaleza de los servicios de salud oral, es necesario recolectar datos sensibles. MAVA ODONTOLOGIA SAS garantiza que:\n\n- El tratamiento de datos de la historia clínica se sujetará a la reserva legal establecida en la Resolución 1995 de 1999.\n- El suministro de datos sensibles es facultativo, salvo en los casos que por ley o para salvar la vida del paciente sean requeridos.\n- Se implementarán medidas de seguridad reforzadas para proteger esta información.",
+      },
+      {
+        title: "Derechos de los titulares",
+        text: "- Conocer, actualizar y rectificar sus datos personales.\n- Solicitar prueba de la autorización otorgada.\n- Ser informados sobre el uso que se le ha dado a sus datos.\n- Revocar la autorización y/o solicitar la supresión del dato, siempre y cuando no exista un deber legal o contractual que impida su eliminación (como la obligación legal de conservar la historia clínica por los tiempos de ley).",
+      },
+      {
+        title: "Procedimiento de atención (peticiones, quejas y reclamos)",
+        text: "Para ejercer sus derechos, el Titular podrá enviar una solicitud al correo electrónico: luisca07@hotmail.com.\n\n- Consultas: serán atendidas en un término máximo de diez (10) días hábiles.\n- Reclamos y rectificaciones: deberán contener la identificación del titular y la descripción de los hechos. Se resolverán en un término máximo de quince (15) días hábiles.",
+      },
+      {
+        title: "Vigencia",
+        text: "Esta política entra en vigencia a partir de su publicación. Las bases de datos se mantendrán vigentes mientras subsista la finalidad para la cual fueron recolectados los datos y según los tiempos de retención documental exigidos por las normas de salud vigentes en Colombia.",
+      },
+    ],
   },
 };
 
