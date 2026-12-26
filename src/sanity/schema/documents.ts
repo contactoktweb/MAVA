@@ -12,7 +12,8 @@ import {
 import { defineArrayMember, defineField, defineType } from "sanity";
 import { ayudaTitulo, orden } from "./objects";
 
-const COMODINES = "Puedes escribir {calificacion} y {resenas}: se reemplazan con los datos de Google de las sedes.";
+const COMODINES =
+  "Estos comodines se reemplazan solos con los datos de las sedes: {calificacion}, {resenas}, {telefonoNorte}, {telefonoChapinero}, {direccionNorte}, {direccionChapinero}.";
 const SEDES = [
   { title: "Sede Norte", value: "norte" },
   { title: "Sede Chapinero", value: "chapinero" },
@@ -147,7 +148,7 @@ export const pagina = defineType({
       options: { layout: "grid" },
       hidden: ({ document }) => document?.clave !== "especialistas",
     }),
-    defineField({ name: "seo", title: "Google (SEO)", type: "seo", options: { collapsed: false } }),
+    defineField({ name: "seo", title: "Google (SEO)", description: COMODINES, type: "seo", options: { collapsed: false } }),
   ],
   preview: { select: { title: "etiqueta", subtitle: "clave", media: "foto" }, prepare: ({ title, subtitle, media }) => ({ title, subtitle: `/${subtitle}`, media }) },
 });
@@ -264,7 +265,7 @@ export const servicio = defineType({
 
     defineField({ name: "titulo", title: "Título de su página", type: "string", group: "detalle", validation: (r) => r.required() }),
     defineField({ name: "introduccion", title: "Introducción", type: "text", rows: 4, group: "detalle", validation: (r) => r.required() }),
-    defineField({ name: "respuesta", title: "¿Qué es? (respuesta rápida)", description: "Respuesta directa y completa. Es lo que suelen citar Google y los asistentes de IA.", type: "text", rows: 5, group: "detalle", validation: (r) => r.required() }),
+    defineField({ name: "respuesta", title: "¿Qué es? (respuesta rápida)", description: `Respuesta directa y completa. Es lo que suelen citar Google y los asistentes de IA. ${COMODINES}`, type: "text", rows: 5, group: "detalle", validation: (r) => r.required() }),
     defineField({ name: "beneficios", title: "Beneficios", type: "array", of: [defineArrayMember({ type: "bloque" })], group: "detalle", validation: (r) => r.max(6) }),
     defineField({ name: "opciones", title: "Opciones de tratamiento", type: "array", of: [defineArrayMember({ type: "bloque" })], group: "detalle" }),
     defineField({ name: "pasos", title: "Paso a paso", type: "array", of: [defineArrayMember({ type: "bloque" })], group: "detalle" }),

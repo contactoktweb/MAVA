@@ -208,7 +208,7 @@ export const services: Service[] = [
     image: "/images/consultorio-mava-bogota.webp",
     imageAlt: "Consultorio odontológico de MAVA en Bogotá",
     faqs: [
-      { q: "¿En qué sedes atienden odontología general?", a: "En ambas: Sede Norte (Cra. 45 #114-44, Usaquén) y Sede Chapinero (Cra. 9 #48-51, consultorio 202)." },
+      { q: "¿En qué sedes atienden odontología general?", a: "En ambas: Sede Norte ({direccionNorte}, Usaquén) y Sede Chapinero ({direccionChapinero}, consultorio 202)." },
       { q: "¿Cada cuánto debo hacerme una limpieza dental?", a: "Como referencia general, cada seis meses. Tu odontólogo puede recomendar una frecuencia distinta según el estado de tus encías y tu riesgo de caries." },
     ],
   },
@@ -347,7 +347,7 @@ export const services: Service[] = [
     intro:
       "Elimina manchas y aclara el tono de tus dientes con un blanqueamiento activado con láser: resultados visibles desde la primera sesión, de forma segura y con menor sensibilidad.",
     answer:
-      "El blanqueamiento láser es un tratamiento en consultorio en el que un gel blanqueador se activa con energía láser para aclarar el tono de los dientes de forma más rápida y controlada. En MAVA se realiza con tecnología láser Fotona, exclusivamente en la Sede Norte (Cra. 45 #114-44, Usaquén).",
+      "El blanqueamiento láser es un tratamiento en consultorio en el que un gel blanqueador se activa con energía láser para aclarar el tono de los dientes de forma más rápida y controlada. En MAVA se realiza con tecnología láser Fotona, exclusivamente en la Sede Norte ({direccionNorte}, Usaquén).",
     benefits: [
       { title: "Resultados rápidos", text: "Cambio visible desde la primera sesión en consultorio." },
       { title: "Menor sensibilidad", text: "La activación láser controlada ayuda a reducir la sensibilidad frente a métodos convencionales." },
@@ -357,7 +357,7 @@ export const services: Service[] = [
     imageAlt: "Blanqueamiento dental láser en MAVA Sede Norte",
     caseSlug: "blanqueamiento",
     faqs: [
-      { q: "¿Dónde puedo hacerme un blanqueamiento láser con MAVA?", a: "Únicamente en la Sede Norte: Cra. 45 #114-44, 3er piso, Usaquén, Bogotá." },
+      { q: "¿Dónde puedo hacerme un blanqueamiento láser con MAVA?", a: "Únicamente en la Sede Norte: {direccionNorte}, 3er piso, Usaquén, Bogotá." },
       { q: "¿El blanqueamiento láser daña el esmalte?", a: "No. El láser actúa directamente sobre el gel blanqueador, potenciando su efecto sin actuar directamente sobre el esmalte, lo que ayuda a preservar su integridad." },
       { q: "¿Cuánto dura el resultado?", a: "Depende de tus hábitos (café, té, vino, cigarrillo). Con buenos cuidados, el resultado se mantiene por largo tiempo y puede reforzarse." },
     ],
@@ -459,7 +459,7 @@ export const services: Service[] = [
     imageAlt: "Escaneo intraoral 3D durante una valoración en MAVA Sede Norte",
     faqs: [
       { q: "¿El escaneo intraoral es incómodo?", a: "No. Es una cámara pequeña que se desliza por tus dientes; no usa pasta ni bandejas y dura pocos minutos." },
-      { q: "¿En qué sede tienen escáner dental?", a: "En MAVA Sede Norte (Cra. 45 #114-44, 3er piso, Usaquén)." },
+      { q: "¿En qué sede tienen escáner dental?", a: "En MAVA Sede Norte ({direccionNorte}, 3er piso, Usaquén)." },
     ],
   },
 ];

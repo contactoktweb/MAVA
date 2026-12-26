@@ -2,7 +2,8 @@
 /*
  * Textos de cada página: respaldo y carga inicial del panel /admin.
  * Formato: *asteriscos* = cursiva; salto de línea = nueva línea.
- * Comodines: {calificacion} y {resenas} se reemplazan con los datos de Google de las sedes.
+ * Comodines que se reemplazan con los datos de las sedes: {calificacion}, {resenas},
+ * {telefonoNorte}, {telefonoChapinero}, {direccionNorte} y {direccionChapinero}.
  */
 
 export type Picture = { src: string; alt: string; /** object-position CSS */ pos?: string };
@@ -89,7 +90,7 @@ export const pages: Record<PageKey, PageContent> = {
     image: { src: "/images/consultorio-mava-usaquen.webp", alt: "Consultorio de MAVA Tecnología Dental" },
     seoTitle: "Sedes en Bogotá: Norte (Usaquén) y Chapinero",
     seoDescription:
-      "MAVA Tecnología Dental tiene dos sedes en Bogotá: Sede Norte (Cra. 45 #114-44, Usaquén) con láser Fotona y escáner 3D, y Sede Chapinero (Cra. 9 #48-51). Horarios, direcciones y servicios.",
+      "MAVA Tecnología Dental tiene dos sedes en Bogotá: Sede Norte ({direccionNorte}, Usaquén) con láser Fotona y escáner 3D, y Sede Chapinero ({direccionChapinero}). Horarios, direcciones y servicios.",
   },
   servicios: {
     eyebrow: "Servicios",
@@ -159,7 +160,7 @@ export const pages: Record<PageKey, PageContent> = {
     intro: "Déjanos tus datos o escríbenos por WhatsApp a la sede que prefieras. Te respondemos lo antes posible para coordinar fecha y hora.",
     seoTitle: "Contacto y citas: agenda tu valoración",
     seoDescription:
-      "Contacta a MAVA Tecnología Dental en Bogotá. Sede Norte: 316 289 8006, Cra. 45 #114-44. Sede Chapinero: 322 703 3723, Cra. 9 #48-51. Agenda tu valoración por WhatsApp.",
+      "Contacta a MAVA Tecnología Dental en Bogotá. Sede Norte: {telefonoNorte}, {direccionNorte}. Sede Chapinero: {telefonoChapinero}, {direccionChapinero}. Agenda tu valoración por WhatsApp.",
   },
 };
 

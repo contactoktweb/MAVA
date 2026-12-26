@@ -229,7 +229,7 @@ function mapPages(raws: RawPage[]): Record<PageKey, PageContent> {
   ) as Record<PageKey, PageContent>;
 }
 
-/** Reemplaza {calificacion} y {resenas} en todos los textos de un objeto. */
+/** Reemplaza los comodines ({calificacion}, {telefonoNorte}…) en todos los textos de un objeto. */
 function fill<T>(value: T, vars: Record<string, string>): T {
   if (typeof value === "string") return value.replace(/\{(\w+)\}/g, (m, k: string) => vars[k] ?? m) as T;
   if (Array.isArray(value)) return value.map((v) => fill(v, vars)) as T;
@@ -242,14 +242,19 @@ export function buildContent(raw: Raw | null): SiteContent {
   const data = raw?.config ? raw : null;
   const message = data?.config?.mensajeWhatsapp || local.brand.whatsappMessage;
   const sedes = local.sedes.map((s) => mapSede(s, data?.sedes.find((r) => r.clave === s.id), message));
-  const services = data ? data.servicios.map(mapService) : local.services;
   const faqs = data ? data.preguntas.filter((f) => f.pregunta).map(mapFaq) : local.faqs;
 
   const totalReviews = sedes.reduce((n, s) => n + s.rating.count, 0);
   const ratingValue = totalReviews ? sedes.reduce((n, s) => n + s.rating.value * s.rating.count, 0) / totalReviews : 0;
   const rating = local.formatRating(ratingValue);
-  const vars = { calificacion: rating, resenas: String(totalReviews) };
-  const faqsFor = (place: FaqPlace) => faqs.filter((f) => f.places.includes(place)).map((f) => local.resolveFaq(f, sedes));
+  const vars: Record<string, string> = { calificacion: rating, resenas: String(totalReviews) };
+  for (const s of sedes) {
+    const suffix = s.id[0].toUpperCase() + s.id.slice(1);
+    vars[`telefono${suffix}`] = s.phone.display;
+    vars[`direccion${suffix}`] = s.address.street.split(",")[0];
+  }
+  const services = fill(data ? data.servicios.map(mapService) : local.services, vars);
+  const faqsFor = (place: FaqPlace) => faqs.filter((f) => f.places.includes(place)).map((f) => fill(local.resolveFaq(f, sedes), vars));
 
   return {
     brand: {
