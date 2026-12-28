@@ -46,8 +46,10 @@ export async function Footer() {
                 </li>
                 <li className="flex gap-3">
                   <IconMail className="mt-0.5 shrink-0" />
-                  <a href={`mailto:${s.email}`} className="break-all hover:text-paper">
-                    {s.email}
+                  <a href={`mailto:${s.email}`} className="min-w-0 break-words hover:text-paper">
+                    {/* Si no cabe en una línea, se parte antes de la arroba. */}
+                    {s.email.split("@")[0]}
+                    <wbr />@{s.email.split("@")[1]}
                   </a>
                 </li>
               </ul>
@@ -71,9 +73,22 @@ export async function Footer() {
 
       <div className="border-t border-paper/10">
         <div className="container-x flex flex-col gap-4 py-8 text-xs text-paper/45 sm:flex-row sm:items-center sm:justify-between">
-          <p>
-            © 2026 {brand.name} · {brand.legalName} · NIT {brand.taxID}
-          </p>
+          <div className="space-y-2">
+            <p>
+              © 2026 {brand.name} · {brand.legalName} · NIT {brand.taxID}
+            </p>
+            <p>
+              Desarrollado por{" "}
+              <a
+                href="https://www.kytcode.lat"
+                target="_blank"
+                rel="noopener"
+                className="font-medium text-paper/80 underline underline-offset-4 hover:text-paper"
+              >
+                K&amp;T
+              </a>
+            </p>
+          </div>
           <ul className="flex flex-wrap gap-5">
             <li><Link href="/preguntas-frecuentes" className="hover:text-paper">Preguntas frecuentes</Link></li>
             <li><Link href="/politica-de-privacidad-y-datos" className="hover:text-paper">Política de privacidad y datos</Link></li>
