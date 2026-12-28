@@ -1,10 +1,18 @@
+import { cacheLife } from "next/cache";
 import Link from "next/link";
 import { mapsLink, whatsappLink } from "@/data/site";
 import { getContent } from "@/lib/content";
-import { LogoFull, IconPin, IconClock, IconPhone, IconMail } from "./ui";
+import { LogoFull, IconPin, IconClock, IconPhone, IconMail, IconHeart } from "./ui";
+
+/** Año del copyright. Se recalcula solo cada hora. */
+async function currentYear() {
+  "use cache";
+  cacheLife("hours");
+  return new Date().getFullYear();
+}
 
 export async function Footer() {
-  const { brand, sedes, services, sections } = await getContent();
+  const [{ brand, sedes, services, sections }, year] = await Promise.all([getContent(), currentYear()]);
   return (
     <footer className="bg-ink text-paper">
       <div className="container-x grid gap-14 py-20 lg:grid-cols-[1.1fr_2fr]">
@@ -75,17 +83,17 @@ export async function Footer() {
         <div className="container-x flex flex-col gap-4 py-8 text-xs text-paper/45 sm:flex-row sm:items-center sm:justify-between">
           <div className="space-y-2">
             <p>
-              © 2026 {brand.name} · {brand.legalName} · NIT {brand.taxID}
+              © {year} {brand.name} · {brand.legalName} · NIT {brand.taxID}
             </p>
             <p>
-              Desarrollado por{" "}
               <a
                 href="https://www.kytcode.lat"
                 target="_blank"
                 rel="noopener"
-                className="font-medium text-paper/80 underline underline-offset-4 hover:text-paper"
+                className="inline-flex items-center gap-1.5 text-paper/80 underline-offset-4 hover:text-paper hover:underline"
               >
-                K&amp;T
+                Desarrollado por K&amp;T
+                <IconHeart width={14} height={14} className="shrink-0 text-white" />
               </a>
             </p>
           </div>
