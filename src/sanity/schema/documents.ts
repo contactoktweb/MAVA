@@ -47,7 +47,7 @@ export const configuracion = defineType({
 });
 
 const datosDeSede = () => [
-    defineField({ name: "direccion", title: "Dirección", type: "string", placeholder: "Cra. 45 # 114 – 44, 3er piso", validation: (r) => r.required() }),
+    defineField({ name: "direccion", title: "Dirección", description: "Si la sede se muda, avisa a quien administra la web: el punto del mapa se cambia aparte.", type: "string", placeholder: "Cra. 45 # 114 – 44, 3er piso", validation: (r) => r.required() }),
     defineField({ name: "direccionDetalle", title: "Detalle de la dirección", type: "string", placeholder: "Barrio San Patricio, Usaquén", validation: (r) => r.required() }),
     defineField({ name: "barrio", title: "Zona (texto corto)", description: "Sale en las tarjetas, el menú y el formulario.", type: "string", validation: (r) => r.required() }),
     defineField({
