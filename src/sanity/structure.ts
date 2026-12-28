@@ -57,12 +57,12 @@ export const structure: StructureResolver = (S) => {
               formularios("todos", "Todos", "true"),
             ]),
         ),
-      unico("contacto", "contacto", "Contacto (teléfonos, direcciones y horarios)", PhoneIcon),
+      unico("contacto", "contacto", "Contacto y horarios", PhoneIcon),
       S.divider(),
       unico("inicio", "inicio", "Página de inicio", HomeIcon),
       S.listItem()
         .id("sedes")
-        .title("Sedes (textos, fotos y Google)")
+        .title("Sedes: textos y fotos")
         .icon(PinIcon)
         .child(
           S.list().id("sedes").title("Sedes").items([

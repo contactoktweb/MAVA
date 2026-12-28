@@ -32,7 +32,7 @@ export const seo = defineType({
       name: "titulo",
       title: "Título en Google",
       type: "string",
-      validation: (r) => r.max(65).warning("Google suele cortar los títulos de más de 60–65 caracteres."),
+      validation: (r) => r.max(70).warning("Google suele cortar los títulos de más de 60–70 caracteres."),
     }),
     defineField({
       name: "descripcion",
