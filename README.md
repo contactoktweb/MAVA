@@ -17,7 +17,7 @@ El contenido se edita en `/admin` (Sanity Studio, proyecto `wdzyp0yq`, dataset `
 - `sanity.config.ts`, `src/sanity/`: esquemas, menú del panel y consulta.
 - `src/lib/content.ts`: `getContent()` lee todo el contenido y lo cachea 60 segundos. Si Sanity falla, la web conserva la última versión buena; si falla al compilar, usa el contenido local.
 - `src/data/`: contenido de respaldo y de carga inicial. Editarlo **no** cambia la web una vez cargado el panel.
-- `scripts/seed-sanity.mts`: carga inicial. Solo actúa si el panel está vacío; con `--reemplazar` pisa lo editado.
+- `scripts/seed-sanity.mts`: carga inicial. Se ejecuta en cada despliegue (`vercel.json`) y solo actúa si el panel está vacío; con `--reemplazar` pisa lo editado.
 - La dirección de cada despliegue debe estar en los orígenes CORS del proyecto (con credenciales) para poder entrar a `/admin`.
 
 ### Formularios

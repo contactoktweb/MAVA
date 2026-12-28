@@ -3,6 +3,9 @@
  *
  *   SANITY_API_WRITE_TOKEN=... npx tsx scripts/seed-sanity.mts                solo si el panel está vacío
  *   SANITY_API_WRITE_TOKEN=... npx tsx scripts/seed-sanity.mts --reemplazar   PISA lo editado en el panel
+ *
+ * En cada despliegue de Vercel se ejecuta con --en-despliegue: sin token no hace nada y,
+ * si algo falla, lo avisa en el registro pero no detiene la publicación de la web.
  */
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
@@ -13,14 +16,19 @@ import { reviews } from "../src/data/reviews";
 import { brand, cases, doctors, faqs, sedes, services } from "../src/data/site";
 import { apiVersion, dataset, projectId } from "../src/sanity/env";
 
+const deploying = process.argv.includes("--en-despliegue");
 const token = process.env.SANITY_API_WRITE_TOKEN;
-if (!token) throw new Error("Falta SANITY_API_WRITE_TOKEN (token con permiso Editor).");
+if (!token) {
+  if (!deploying) throw new Error("Falta SANITY_API_WRITE_TOKEN (token con permiso Editor).");
+  console.log("Carga inicial omitida: no hay SANITY_API_WRITE_TOKEN.");
+  process.exit(0);
+}
 const replace = process.argv.includes("--reemplazar");
 const api = `https://${projectId}.api.sanity.io/v${apiVersion}`;
 const auth = { Authorization: `Bearer ${token}` };
 
 async function call(url: string, init: RequestInit) {
-  const res = await fetch(url, init);
+  const res = await fetch(url, { signal: AbortSignal.timeout(60_000), ...init });
   if (!res.ok) throw new Error(`${res.status} ${url}\n${await res.text()}`);
   return res.json();
 }
@@ -251,19 +259,28 @@ async function build() {
   return docs;
 }
 
-// Una vez cargado, repetir la carga reviviría lo que se haya eliminado en el panel.
-const loaded = await call(`${api}/data/query/${dataset}?query=${encodeURIComponent('defined(*[_id == "configuracion"][0]._id)')}`, { headers: auth });
-if (loaded.result && !replace) {
-  console.log("El panel ya tiene contenido: no se cambia nada.");
-  process.exit(0);
+async function main() {
+  // Una vez cargado, repetir la carga reviviría lo que se haya eliminado en el panel.
+  const loaded = await call(`${api}/data/query/${dataset}?query=${encodeURIComponent('defined(*[_id == "configuracion"][0]._id)')}`, { headers: auth });
+  if (loaded.result && !replace) {
+    console.log("El panel ya tiene contenido: no se cambia nada.");
+    return;
+  }
+
+  const docs = await build();
+  const op = replace ? "createOrReplace" : "createIfNotExists";
+  // Una sola transacción: o se carga todo o nada.
+  const result = await call(`${api}/data/mutate/${dataset}?returnIds=true&visibility=sync`, {
+    method: "POST",
+    headers: { ...auth, "Content-Type": "application/json" },
+    body: JSON.stringify({ mutations: docs.map((d) => ({ [op]: d })) }),
+  });
+  console.log(`${uploaded.size} fotos y ${docs.length} documentos enviados (${op}). Transacción ${result.transactionId}`);
 }
 
-const docs = await build();
-const op = replace ? "createOrReplace" : "createIfNotExists";
-// Una sola transacción: o se carga todo o nada.
-const result = await call(`${api}/data/mutate/${dataset}?returnIds=true&visibility=sync`, {
-  method: "POST",
-  headers: { ...auth, "Content-Type": "application/json" },
-  body: JSON.stringify({ mutations: docs.map((d) => ({ [op]: d })) }),
-});
-console.log(`${uploaded.size} fotos y ${docs.length} documentos enviados (${op}). Transacción ${result.transactionId}`);
+try {
+  await main();
+} catch (error) {
+  if (!deploying) throw error;
+  console.warn("⚠ No se pudo cargar el contenido inicial en Sanity; la web se publica igual.", error);
+}
