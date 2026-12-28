@@ -13,7 +13,8 @@ import {
   SparklesIcon,
   UsersIcon,
 } from "../icons";
-import { defineArrayMember, defineField, defineType } from "sanity";
+import { defineArrayMember, defineField, defineType, type CustomValidator, type SlugValue } from "sanity";
+import { apiVersion } from "../env";
 import { ayudaTitulo, orden } from "./objects";
 
 const COMODINES =
@@ -241,7 +242,7 @@ export const pagina = defineType({
   type: "document",
   icon: DocumentTextIcon,
   fields: [
-    defineField({ name: "clave", title: "Dirección en la web", type: "string", readOnly: true, validation: (r) => r.required() }),
+    defineField({ name: "clave", title: "Clave", type: "string", hidden: true, readOnly: true }),
     defineField({ name: "etiqueta", title: "Texto pequeño", type: "string", validation: (r) => r.required() }),
     defineField({ name: "titulo", title: "Título", description: `${ayudaTitulo} ${COMODINES}`, type: "text", rows: 2, validation: (r) => r.required() }),
     defineField({ name: "introduccion", title: "Introducción", type: "text", rows: 4 }),
@@ -289,7 +290,7 @@ export const pagina = defineType({
     }),
     defineField({ name: "seo", title: "Google (SEO)", description: COMODINES, type: "seo", options: { collapsed: false } }),
   ],
-  preview: { select: { title: "etiqueta", subtitle: "clave", media: "foto" }, prepare: ({ title, subtitle, media }) => ({ title, subtitle: `/${subtitle}`, media }) },
+  preview: { select: { title: "etiqueta", subtitle: "introduccion", media: "foto" } },
 });
 
 export const sede = defineType({
@@ -299,7 +300,7 @@ export const sede = defineType({
   icon: PinIcon,
   groups: [
     { name: "textos", title: "Textos y fotos", default: true },
-    { name: "google", title: "Google" },
+    { name: "google", title: "Calificación en Google" },
   ],
   fields: [
     defineField({ name: "clave", title: "Clave", type: "string", hidden: true, readOnly: true }),
@@ -321,18 +322,30 @@ export const sede = defineType({
 
     defineField({ name: "calificacion", title: "Calificación en Google", type: "number", group: "google", validation: (r) => r.required().min(1).max(5).precision(1) }),
     defineField({ name: "numeroResenas", title: "Número de reseñas en Google", type: "number", group: "google", validation: (r) => r.required().integer().min(0) }),
-    defineField({ name: "nombreGoogle", title: "Nombre en Google Maps", description: "Igual a como aparece en el perfil de Google.", type: "string", group: "google", validation: (r) => r.required() }),
-    defineField({ name: "direccionCorta", title: "Dirección para el mapa", type: "string", group: "google", validation: (r) => r.required() }),
-    defineField({ name: "codigoPostal", title: "Código postal", type: "string", group: "google" }),
-    defineField({ name: "ubicacion", title: "Punto en el mapa", type: "object", group: "google", options: { columns: 2 }, fields: [
-      defineField({ name: "lat", title: "Latitud", type: "number", validation: (r) => r.required().min(-90).max(90) }),
-      defineField({ name: "lng", title: "Longitud", type: "number", validation: (r) => r.required().min(-180).max(180) }),
-    ] }),
-    defineField({ name: "googlePlaceId", title: "Place ID", description: "Identificador del perfil. Cámbialo solo si el perfil de Google cambia.", type: "string", group: "google", validation: (r) => r.required() }),
-    defineField({ name: "googleCid", title: "CID", type: "string", group: "google", validation: (r) => r.required() }),
+    // Datos técnicos del perfil de Google y del mapa. No se editan en el panel:
+    // si cambia el perfil de Google de una sede, se actualizan desde el código.
+    ...(["nombreGoogle", "direccionCorta", "codigoPostal", "googlePlaceId", "googleCid"] as const).map((name) =>
+      defineField({ name, title: name, type: "string", hidden: true, readOnly: true }),
+    ),
+    defineField({
+      name: "ubicacion",
+      title: "ubicacion",
+      type: "object",
+      hidden: true,
+      readOnly: true,
+      fields: [defineField({ name: "lat", type: "number" }), defineField({ name: "lng", type: "number" })],
+    }),
   ],
   preview: { select: { title: "nombreCorto", subtitle: "resumen", media: "foto" } },
 });
+
+/** El enlace de un servicio publicado no se puede cambiar. */
+const enlaceFijo: CustomValidator<SlugValue | undefined> = async (value, { document, getClient }) => {
+  if (!document || !value?.current) return true;
+  const id = document._id.replace(/^drafts\./, "");
+  const publicado = await getClient({ apiVersion }).fetch<string | null>("*[_id == $id][0].slug.current", { id });
+  return !publicado || publicado === value.current ? true : `Este servicio ya está publicado: el enlace debe seguir siendo «${publicado}».`;
+};
 
 export const servicio = defineType({
   name: "servicio",
@@ -349,12 +362,12 @@ export const servicio = defineType({
     defineField({ name: "nombre", title: "Nombre", type: "string", group: "general", validation: (r) => r.required() }),
     defineField({
       name: "slug",
-      title: "Dirección en la web",
-      description: "Se genera a partir del nombre. Si el servicio ya está publicado, cambiarla rompe los enlaces que Google tiene guardados.",
+      title: "Enlace de su página",
+      description: "Solo para servicios nuevos: pulsa «Generar». Después de publicar ya no se puede cambiar, para no romper los enlaces de Google.",
       type: "slug",
       options: { source: "nombre", maxLength: 80 },
       group: "general",
-      validation: (r) => r.required(),
+      validation: (r) => r.required().custom(enlaceFijo),
     }),
     defineField({
       name: "categoria",
@@ -426,7 +439,7 @@ export const caso = defineType({
   icon: ImagesIcon,
   fields: [
     defineField({ name: "titulo", title: "Tratamiento", type: "string", validation: (r) => r.required() }),
-    defineField({ name: "slug", title: "Identificador", type: "slug", options: { source: "titulo" }, validation: (r) => r.required() }),
+    defineField({ name: "slug", title: "Identificador", type: "slug", hidden: true, readOnly: true }),
     defineField({
       name: "antes",
       title: "Foto de antes",

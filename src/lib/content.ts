@@ -71,7 +71,7 @@ type RawContact = {
 };
 type RawSede = {
   clave?: SedeId; nombreCorto?: string; nombreGoogle?: string; titular?: string; descripcion?: string; resumen?: string; seo?: RawSeo;
-  direccionCorta?: string; codigoPostal?: string; ubicacion?: { lat?: number; lng?: number } | null;
+  codigoPostal?: string; ubicacion?: { lat?: number; lng?: number } | null;
   googlePlaceId?: string; googleCid?: string; calificacion?: number; numeroResenas?: number;
   foto?: RawImage; galeria?: RawImage[] | null;
 };
@@ -106,6 +106,9 @@ const pairs = (list: RawPair[] | null | undefined) =>
 
 /* ------------------------- Sanity → sitio --------------------------- */
 
+/** "Cra. 45 # 114 – 44, 3er piso" → "Cra. 45 #114-44, 3er piso": el formato que esperan Google y los mapas. */
+const shortAddress = (s: string) => s.replace(/#\s+/g, "#").replace(/(\d)\s*[–—-]\s*(\d)/g, "$1-$2").trim();
+
 function mapSede(base: Sede, raw: RawSede | undefined, contact: RawContact | null | undefined, message: string): Sede {
   const c = contact ?? {};
   const digits = c.telefono?.replace(/\D/g, "").slice(-10);
@@ -124,7 +127,7 @@ function mapSede(base: Sede, raw: RawSede | undefined, contact: RawContact | nul
       display: c.direccion || base.address.display,
       detail: c.direccionDetalle || base.address.detail,
       neighborhood: c.barrio || base.address.neighborhood,
-      street: r.direccionCorta || base.address.street,
+      street: c.direccion ? shortAddress(c.direccion) : base.address.street,
       postalCode: r.codigoPostal || base.address.postalCode,
     },
     geo: r.ubicacion?.lat && r.ubicacion?.lng ? { lat: r.ubicacion.lat, lng: r.ubicacion.lng } : base.geo,

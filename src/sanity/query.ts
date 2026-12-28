@@ -22,18 +22,18 @@ export const contentQuery = `{
   },
   "sedes": *[_type == "sede"]{
     clave, nombreCorto, nombreGoogle, titular, descripcion, resumen, seo,
-    direccionCorta, codigoPostal, ubicacion{ lat, lng },
+    codigoPostal, ubicacion{ lat, lng },
     googlePlaceId, googleCid, calificacion, numeroResenas,
     "foto": foto${foto}, "galeria": galeria[]${foto}
   },
   "servicios": *[_type == "servicio" && defined(slug.current)] | order(orden asc, nombre asc){
     "slug": slug.current, nombre, resumen, categoria, sedes, titulo, introduccion, respuesta, seo,
     beneficios[]{ titulo, texto }, pasos[]{ titulo, texto }, opciones[]{ titulo, texto },
-    preguntas[]{ pregunta, respuesta }, "caso": caso->slug.current, "foto": foto${foto}
+    preguntas[]{ pregunta, respuesta }, "caso": coalesce(caso->slug.current, caso->_id), "foto": foto${foto}
   },
   "doctores": *[_type == "doctor"] | order(orden asc, nombre asc){ nombre, cargo, "foto": foto${foto} },
-  "casos": *[_type == "caso" && defined(slug.current)] | order(orden asc, titulo asc){
-    "slug": slug.current, titulo, "antes": antes${foto}, "despues": despues${foto}
+  "casos": *[_type == "caso"] | order(orden asc, titulo asc){
+    "slug": coalesce(slug.current, _id), titulo, "antes": antes${foto}, "despues": despues${foto}
   },
   "resenas": *[_type == "resena"] | order(fecha desc){ "id": _id, autor, calificacion, fecha, sede, texto, enlace },
   "preguntas": *[_type == "preguntaFrecuente"] | order(orden asc){
