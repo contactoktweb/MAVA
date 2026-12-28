@@ -164,12 +164,6 @@ async function build() {
       seo: seo(s.seoTitle, s.seoDescription),
       calificacion: s.rating.value,
       numeroResenas: s.rating.count,
-      nombreGoogle: s.googleName,
-      direccionCorta: s.address.street,
-      codigoPostal: s.address.postalCode,
-      ubicacion: s.geo,
-      googlePlaceId: s.placeId,
-      googleCid: s.cid,
     });
   }
 

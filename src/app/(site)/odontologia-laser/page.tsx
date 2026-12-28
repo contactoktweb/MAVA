@@ -70,7 +70,7 @@ export default async function LaserPage() {
         </div>
       </section>
 
-      <CasesSection slugs={["blanqueamiento"]} title="Blanqueamiento láser: antes y después." />
+      <CasesSection of={["blanqueamiento-laser"]} title="Blanqueamiento láser: antes y después." />
       <ReviewsSection sede="norte" />
       <FaqSection faqs={laserFaqs} title="Preguntas sobre odontología láser." tone="bone" />
       <section className="bg-paper py-20"><div className="container-x max-w-3xl"><MapCard sede={norte} /></div></section>

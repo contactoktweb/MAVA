@@ -128,7 +128,7 @@ export default async function ServicePage({ params }: PageProps<"/servicios/[slu
         </section>
       )}
 
-      {s.caseSlug && <CasesSection slugs={[s.caseSlug]} title={`Caso real: ${s.name.toLowerCase()}.`} />}
+      {s.caseSlug && <CasesSection of={[s.slug]} title={`Caso real: ${s.name.toLowerCase()}.`} />}
       <FaqSection faqs={s.faqs} title={`Preguntas sobre ${s.name.toLowerCase()}.`} tone="bone" />
       <ReviewsSection sede={where.length === 1 ? where[0].id : undefined} />
 

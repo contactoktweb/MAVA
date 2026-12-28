@@ -21,9 +21,8 @@ export const contentQuery = `{
     "foto": foto${foto}, "galeria": galeria[]${foto}
   },
   "sedes": *[_type == "sede"]{
-    clave, nombreCorto, nombreGoogle, titular, descripcion, resumen, seo,
-    codigoPostal, ubicacion{ lat, lng },
-    googlePlaceId, googleCid, calificacion, numeroResenas,
+    clave, nombreCorto, titular, descripcion, resumen, seo,
+    calificacion, numeroResenas,
     "foto": foto${foto}, "galeria": galeria[]${foto}
   },
   "servicios": *[_type == "servicio" && defined(slug.current)] | order(orden asc, nombre asc){

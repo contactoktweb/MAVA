@@ -448,9 +448,11 @@ export async function ValoracionCard() {
 
 /* ------------------------------ Casos ------------------------------ */
 
-export async function CasesSection({ slugs, title }: { slugs?: string[]; title?: string }) {
-  const { cases: allCases, sections } = await getContent();
-  const list = slugs ? allCases.filter((c) => slugs.includes(c.slug)) : allCases.slice(0, 4);
+/** Con `of`, muestra el caso que cada uno de esos servicios tiene elegido en el panel. */
+export async function CasesSection({ of, title }: { of?: string[]; title?: string }) {
+  const { cases: allCases, services, sections } = await getContent();
+  const chosen = services.filter((s) => of?.includes(s.slug)).map((s) => s.caseSlug);
+  const list = of ? allCases.filter((c) => chosen.includes(c.slug)) : allCases.slice(0, 4);
   if (!list.length) return null;
   return (
     <section id="casos" className="bg-paper py-24 sm:py-32">

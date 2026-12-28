@@ -161,7 +161,7 @@ export default async function SedePage({ params }: PageProps<"/sedes/[sede]">) {
           </div>
         </section>
       ) : (
-        <CasesSection slugs={["diseno-de-sonrisa", "ortodoncia"]} />
+        <CasesSection of={["diseno-de-sonrisa", "ortodoncia-digital"]} />
       )}
 
       <ReviewsSection sede={s.id} />

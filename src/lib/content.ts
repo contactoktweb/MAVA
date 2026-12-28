@@ -70,9 +70,8 @@ type RawContact = {
   horarios?: { etiqueta?: string; dias?: string[]; abre?: string; cierra?: string }[] | null;
 };
 type RawSede = {
-  clave?: SedeId; nombreCorto?: string; nombreGoogle?: string; titular?: string; descripcion?: string; resumen?: string; seo?: RawSeo;
-  codigoPostal?: string; ubicacion?: { lat?: number; lng?: number } | null;
-  googlePlaceId?: string; googleCid?: string; calificacion?: number; numeroResenas?: number;
+  clave?: SedeId; nombreCorto?: string; titular?: string; descripcion?: string; resumen?: string; seo?: RawSeo;
+  calificacion?: number; numeroResenas?: number;
   foto?: RawImage; galeria?: RawImage[] | null;
 };
 type RawService = {
@@ -118,7 +117,6 @@ function mapSede(base: Sede, raw: RawSede | undefined, contact: RawContact | nul
   return {
     ...base,
     shortName: r.nombreCorto || base.shortName,
-    googleName: r.nombreGoogle || base.googleName,
     summary: r.descripcion || base.summary,
     brief: r.resumen || base.brief,
     heroTitle: r.titular || base.heroTitle,
@@ -128,17 +126,13 @@ function mapSede(base: Sede, raw: RawSede | undefined, contact: RawContact | nul
       detail: c.direccionDetalle || base.address.detail,
       neighborhood: c.barrio || base.address.neighborhood,
       street: c.direccion ? shortAddress(c.direccion) : base.address.street,
-      postalCode: r.codigoPostal || base.address.postalCode,
     },
-    geo: r.ubicacion?.lat && r.ubicacion?.lng ? { lat: r.ubicacion.lat, lng: r.ubicacion.lng } : base.geo,
     phone:
       digits?.length === 10
         ? { display: `${digits.slice(0, 3)} ${digits.slice(3, 6)} ${digits.slice(6)}`, e164: `+57${digits}`, whatsapp: `57${digits}`, message }
         : { ...base.phone, message },
     email: c.correo || base.email,
     hours: hours.length ? hours.map((h) => ({ label: h.etiqueta!, days: h.dias ?? [], opens: h.abre!, closes: h.cierra! })) : base.hours,
-    placeId: r.googlePlaceId || base.placeId,
-    cid: r.googleCid || base.cid,
     rating: { value: r.calificacion ?? base.rating.value, count: r.numeroResenas ?? base.rating.count },
     image: photo?.src ?? base.image,
     imageAlt: photo ? photo.alt || base.imageAlt : base.imageAlt,

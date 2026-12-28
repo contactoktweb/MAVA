@@ -322,8 +322,8 @@ export const sede = defineType({
 
     defineField({ name: "calificacion", title: "Calificación en Google", type: "number", group: "google", validation: (r) => r.required().min(1).max(5).precision(1) }),
     defineField({ name: "numeroResenas", title: "Número de reseñas en Google", type: "number", group: "google", validation: (r) => r.required().integer().min(0) }),
-    // Datos técnicos del perfil de Google y del mapa. No se editan en el panel:
-    // si cambia el perfil de Google de una sede, se actualizan desde el código.
+    // Datos técnicos del perfil de Google y del mapa: la web los toma de src/data/site.ts.
+    // Siguen aquí, ocultos, porque la primera carga los guardó y el panel avisaría de campos desconocidos.
     ...(["nombreGoogle", "direccionCorta", "codigoPostal", "googlePlaceId", "googleCid"] as const).map((name) =>
       defineField({ name, title: name, type: "string", hidden: true, readOnly: true }),
     ),
